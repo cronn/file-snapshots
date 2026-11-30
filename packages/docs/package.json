@@ -15,8 +15,8 @@
     "clean": "rimraf .turbo .vitepress/cache .vitepress/dist",
     "compile": "tsc",
     "dev": "vitepress dev",
-    "lint:check": "oxlint .vitepress/config.ts --max-warnings=0",
-    "lint:fix": "oxlint .vitepress/config.ts --max-warnings=0 --fix",
+    "lint:check": "oxlint .vitepress/config.ts",
+    "lint:fix": "oxlint .vitepress/config.ts --fix",
     "preview": "vitepress preview"
   },
   "devDependencies": {

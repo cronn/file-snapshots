@@ -5,6 +5,7 @@ export function oxlintConfig(): OxlintConfig {
     options: {
       typeAware: true,
       reportUnusedDisableDirectives: "error",
+      maxWarnings: 0,
     },
     env: {
       builtin: true,

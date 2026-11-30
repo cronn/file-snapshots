@@ -134,16 +134,8 @@ function updateLintScripts(
     .join(" ");
 
   return {
-    ...updateScript(
-      "lint:check",
-      `oxlint ${lintedDirs} --max-warnings=0`,
-      scripts,
-    ),
-    ...updateScript(
-      "lint:fix",
-      `oxlint ${lintedDirs} --max-warnings=0 --fix`,
-      scripts,
-    ),
+    ...updateScript("lint:check", `oxlint ${lintedDirs}`, scripts),
+    ...updateScript("lint:fix", `oxlint ${lintedDirs} --fix`, scripts),
   };
 }
 

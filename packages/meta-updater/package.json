@@ -19,8 +19,8 @@
   "scripts": {
     "clean": "rimraf .turbo",
     "compile": "tsc",
-    "lint:check": "oxlint src/ --max-warnings=0",
-    "lint:fix": "oxlint src/ --max-warnings=0 --fix"
+    "lint:check": "oxlint src/",
+    "lint:fix": "oxlint src/ --fix"
   },
   "devDependencies": {
     "@cronn/shared-configs": "workspace:*",
