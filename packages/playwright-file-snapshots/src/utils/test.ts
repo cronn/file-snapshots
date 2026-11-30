@@ -46,6 +46,12 @@ export class SnapshotInstrumentation {
   }
 }
 
+/**
+ * Node.js schedules timers on a millisecond clock, so a timer can fire up to
+ * 1 ms earlier than measured by `performance.now()`.
+ */
+const TIMER_PRECISION_MS = 1;
+
 export function assertSnapshotIntervals(
   expectedIntervals: Array<number>,
   instrumentation: SnapshotInstrumentation,
@@ -54,7 +60,9 @@ export function assertSnapshotIntervals(
 
   for (const [intervalIndex, expectedInterval] of expectedIntervals.entries()) {
     const actualInterval = instrumentation.snapshotIntervals.at(intervalIndex)!;
-    expect(actualInterval).toBeGreaterThanOrEqual(expectedInterval);
+    expect(actualInterval).toBeGreaterThanOrEqual(
+      expectedInterval - TIMER_PRECISION_MS,
+    );
   }
 }
 
