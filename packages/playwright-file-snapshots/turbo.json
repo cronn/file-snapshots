@@ -33,8 +33,8 @@
     "test:integration:core": {
       "dependsOn": ["^build", "compile", "playwright:install"],
       "outputs": [
-        "playwright-report/**",
-        "test-results/**",
+        "playwright-report/core/**",
+        "test-results/core/**",
         "data/test/output/**",
         "custom-data/output/**"
       ],
@@ -43,8 +43,8 @@
     "test:integration:update-all": {
       "dependsOn": ["^build", "compile", "playwright:install"],
       "outputs": [
-        "playwright-report/**",
-        "test-results/**",
+        "playwright-report/update-all/**",
+        "test-results/update-all/**",
         "data/test/output/**",
         "custom-data/output/**"
       ],
@@ -53,8 +53,8 @@
     "test:integration:update-changed": {
       "dependsOn": ["^build", "compile", "playwright:install"],
       "outputs": [
-        "playwright-report/**",
-        "test-results/**",
+        "playwright-report/update-changed/**",
+        "test-results/update-changed/**",
         "data/test/output/**",
         "custom-data/output/**"
       ],
@@ -63,8 +63,8 @@
     "test:integration:update-none": {
       "dependsOn": ["^build", "compile", "playwright:install"],
       "outputs": [
-        "playwright-report/**",
-        "test-results/**",
+        "playwright-report/update-none/**",
+        "test-results/update-none/**",
         "data/test/output/**",
         "custom-data/output/**"
       ],
