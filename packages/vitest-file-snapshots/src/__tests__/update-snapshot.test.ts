@@ -105,7 +105,7 @@ test.runIf(TestRunner.matchesTags([tags.updateNone]))(
 function readSnapshotFile(validationDir: string): Array<string> {
   const normalizedTestTitle = expect
     .getState()
-    .currentTestName?.replaceAll(/[ ,\']+/g, "_");
+    .currentTestName?.replaceAll(/[ ,']+/g, "_");
 
   return fs
     .readFileSync(

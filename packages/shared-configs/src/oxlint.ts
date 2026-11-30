@@ -2,10 +2,6 @@ import type { OxlintConfig } from "oxlint";
 
 export function oxlintConfig(): OxlintConfig {
   return {
-    plugins: ["typescript", "unicorn"],
-    categories: {
-      correctness: "off",
-    },
     options: {
       typeAware: true,
       reportUnusedDisableDirectives: "error",
