@@ -123,7 +123,7 @@ test(
 );
 
 function readSnapshotFile(validationDir: string): Array<string> {
-  const normalizedTestTitle = test.info().title.replaceAll(/[ ,\']+/g, "_");
+  const normalizedTestTitle = test.info().title.replaceAll(/[ ,']+/g, "_");
 
   return fs
     .readFileSync(
