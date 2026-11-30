@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "include": [
-    "eslint.config.ts",
+    "oxlint.config.ts",
     "vitest.config.ts",
     "tsdown.config.ts",
     "./src/**/*.ts"

@@ -24,9 +24,9 @@
       "types": "./src/vitest.ts",
       "default": "./src/vitest.ts"
     },
-    "./eslint": {
-      "types": "./src/eslint.ts",
-      "default": "./src/eslint.ts"
+    "./oxlint": {
+      "types": "./src/oxlint.ts",
+      "default": "./src/oxlint.ts"
     },
     "./playwright": {
       "types": "./src/playwright.ts",
@@ -36,20 +36,18 @@
   "scripts": {
     "clean": "rimraf .turbo",
     "compile": "tsc",
-    "lint:check": "eslint src/ --max-warnings=0",
-    "lint:fix": "eslint src/ --max-warnings=0 --fix"
+    "lint:check": "oxlint src/ --max-warnings=0",
+    "lint:fix": "oxlint src/ --max-warnings=0 --fix"
   },
   "devDependencies": {
     "@playwright/test": "catalog:dev",
     "@typescript/native": "catalog:dev",
-    "eslint": "catalog:dev",
-    "eslint-config-prettier": "catalog:dev",
     "eslint-plugin-check-file": "catalog:dev",
-    "eslint-plugin-unused-imports": "catalog:dev",
+    "oxlint": "catalog:dev",
+    "oxlint-tsgolint": "catalog:dev",
     "rimraf": "catalog:dev",
     "tsdown": "catalog:dev",
     "typescript": "catalog:dev",
-    "typescript-eslint": "catalog:dev",
     "vitest": "catalog:dev"
   },
   "devEngines": {

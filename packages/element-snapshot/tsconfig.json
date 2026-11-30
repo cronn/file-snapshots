@@ -4,7 +4,7 @@
     "lib": ["esnext", "dom"]
   },
   "include": [
-    "eslint.config.ts",
+    "oxlint.config.ts",
     "playwright.config.ts",
     "tsdown.config.ts",
     "vitest.config.ts",
