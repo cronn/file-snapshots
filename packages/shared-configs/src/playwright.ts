@@ -2,7 +2,19 @@ import { type PlaywrightTestConfig, devices } from "@playwright/test";
 
 const isCI = process.env.CI === "true";
 
-export function playwrightConfig(): PlaywrightTestConfig {
+/**
+ * Creates the shared Playwright config.
+ *
+ * @param overrides - Options shallowly spread over the defaults
+ *
+ * @example
+ * export default defineConfig(
+ *   playwrightConfig({ outputDir: "test-results/custom" }),
+ * );
+ */
+export function playwrightConfig(
+  overrides?: PlaywrightTestConfig,
+): PlaywrightTestConfig {
   return {
     testDir: "tests",
     fullyParallel: true,
@@ -22,5 +34,6 @@ export function playwrightConfig(): PlaywrightTestConfig {
         use: { ...devices["Desktop Chrome"] },
       },
     ],
+    ...overrides,
   };
 }

@@ -11,12 +11,18 @@ const INTEGRATION_VARIANT = process.env.npm_lifecycle_event?.match(
   /^test:integration:(?<variant>.+)$/,
 )?.groups?.variant;
 
-export default defineConfig({
-  ...playwrightConfig(),
-  ...(INTEGRATION_VARIANT !== undefined && {
-    outputDir: `test-results/${INTEGRATION_VARIANT}`,
-    reporter: [
-      ["html", { outputFolder: `playwright-report/${INTEGRATION_VARIANT}` }],
-    ],
-  }),
-});
+export default defineConfig(
+  playwrightConfig(
+    INTEGRATION_VARIANT !== undefined
+      ? {
+          outputDir: `test-results/${INTEGRATION_VARIANT}`,
+          reporter: [
+            [
+              "html",
+              { outputFolder: `playwright-report/${INTEGRATION_VARIANT}` },
+            ],
+          ],
+        }
+      : undefined,
+  ),
+);
