@@ -23,7 +23,6 @@ updates:
         patterns:
           - "oxlint"
           - "oxlint-tsgolint"
-          - "eslint-plugin-*"
       npm-minor-patch:
         applies-to: version-updates
         update-types:

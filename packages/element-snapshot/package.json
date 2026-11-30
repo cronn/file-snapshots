@@ -51,7 +51,6 @@
     "@types/node": "catalog:dev",
     "@typescript/native": "catalog:dev",
     "@vitest/coverage-v8": "catalog:dev",
-    "eslint-plugin-check-file": "catalog:dev",
     "oxlint": "catalog:dev",
     "oxlint-tsgolint": "catalog:dev",
     "publint": "catalog:dev",

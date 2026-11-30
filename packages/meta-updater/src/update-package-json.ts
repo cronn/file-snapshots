@@ -202,7 +202,6 @@ function updateDevDependencies(
       typescript: "catalog:dev",
     }),
     ...when(context.needsOxlint, {
-      "eslint-plugin-check-file": "catalog:dev",
       oxlint: "catalog:dev",
       "oxlint-tsgolint": "catalog:dev",
     }),

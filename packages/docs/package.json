@@ -22,7 +22,6 @@
   "devDependencies": {
     "@cronn/shared-configs": "workspace:*",
     "@typescript/native": "catalog:dev",
-    "eslint-plugin-check-file": "catalog:dev",
     "oxc-minify": "catalog:dev",
     "oxlint": "catalog:dev",
     "oxlint-tsgolint": "catalog:dev",

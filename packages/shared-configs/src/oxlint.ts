@@ -3,7 +3,6 @@ import type { OxlintConfig } from "oxlint";
 export function oxlintConfig(): OxlintConfig {
   return {
     plugins: ["typescript", "unicorn"],
-    jsPlugins: ["eslint-plugin-check-file"],
     categories: {
       correctness: "off",
     },
@@ -121,16 +120,6 @@ export function oxlintConfig(): OxlintConfig {
       ],
 
       "no-shadow": "error",
-
-      "check-file/filename-naming-convention": [
-        "error",
-        { "src/**/*.ts": "KEBAB_CASE" },
-        { ignoreMiddleExtensions: true },
-      ],
-      "check-file/folder-naming-convention": [
-        "error",
-        { "src/**/!(__tests__)/": "KEBAB_CASE" },
-      ],
     },
   };
 }
