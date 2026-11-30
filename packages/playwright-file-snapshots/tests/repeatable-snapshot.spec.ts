@@ -63,7 +63,9 @@ test("when validation file exists, repeats failing snapshot until it matches", a
 });
 
 test("when validation file exists, repeats failing snapshot until timeout", async () => {
-  const testExpect = defineFileSnapshotMatchers().configure({ timeout: 2_000 });
+  // Snapshots are taken at about 0, 100, 350, 850, 1850 and 2850 ms. The timeout
+  // lies well between the last two, so slow snapshots do not change the count.
+  const testExpect = defineFileSnapshotMatchers().configure({ timeout: 2_500 });
 
   const instrumentation = new SnapshotInstrumentation();
   await testExpect(() =>
