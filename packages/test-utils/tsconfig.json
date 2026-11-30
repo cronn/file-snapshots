@@ -1,4 +1,4 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["eslint.config.ts", "tsdown.config.ts", "./src/**/*.ts"]
+  "include": ["oxlint.config.ts", "tsdown.config.ts", "./src/**/*.ts"]
 }

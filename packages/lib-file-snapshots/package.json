@@ -31,8 +31,8 @@
     "build": "tsdown",
     "clean": "rimraf .turbo dist coverage",
     "compile": "tsc",
-    "lint:check": "eslint src/ --max-warnings=0",
-    "lint:fix": "eslint src/ --max-warnings=0 --fix",
+    "lint:check": "oxlint src/ --max-warnings=0",
+    "lint:fix": "oxlint src/ --max-warnings=0 --fix",
     "snapshots:check": "file-snapshots check",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
@@ -47,15 +47,13 @@
     "@types/node": "catalog:dev",
     "@typescript/native": "catalog:dev",
     "@vitest/coverage-v8": "catalog:dev",
-    "eslint": "catalog:dev",
-    "eslint-config-prettier": "catalog:dev",
     "eslint-plugin-check-file": "catalog:dev",
-    "eslint-plugin-unused-imports": "catalog:dev",
+    "oxlint": "catalog:dev",
+    "oxlint-tsgolint": "catalog:dev",
     "publint": "catalog:dev",
     "rimraf": "catalog:dev",
     "tsdown": "catalog:dev",
     "typescript": "catalog:dev",
-    "typescript-eslint": "catalog:dev",
     "vitest": "catalog:dev"
   },
   "devEngines": {

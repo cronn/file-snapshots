@@ -71,7 +71,7 @@ interface PackageContext {
   relativeDir: string;
   isRoot: boolean;
   isPublic: boolean;
-  needsEslint: boolean;
+  needsOxlint: boolean;
   needsTsdown: boolean;
   needsTypeScript: boolean;
   needsPlaywright: boolean;
@@ -92,7 +92,7 @@ function resolvePackageContext(
     relativeDir,
     isRoot: relativeDir === "",
     isPublic: manifest.private !== true,
-    needsEslint: fs.existsSync(path.resolve(absoluteDir, "eslint.config.ts")),
+    needsOxlint: fs.existsSync(path.resolve(absoluteDir, "oxlint.config.ts")),
     needsTsdown: fs.existsSync(path.resolve(absoluteDir, "tsdown.config.ts")),
     needsTypeScript: fs.existsSync(path.resolve(absoluteDir, "tsconfig.json")),
     needsPlaywright: fs.existsSync(
@@ -119,7 +119,7 @@ function updateScripts(scripts: Scripts, context: PackageContext): Scripts {
     ...updateCleanScript(scripts, context),
     ...when(context.needsTypeScript, defineCompileScript()),
     ...when(
-      context.needsEslint,
+      context.needsOxlint,
       updateLintScripts(scripts, context.relativeDir),
     ),
   };
@@ -136,12 +136,12 @@ function updateLintScripts(
   return {
     ...updateScript(
       "lint:check",
-      `eslint ${lintedDirs} --max-warnings=0`,
+      `oxlint ${lintedDirs} --max-warnings=0`,
       scripts,
     ),
     ...updateScript(
       "lint:fix",
-      `eslint ${lintedDirs} --max-warnings=0 --fix`,
+      `oxlint ${lintedDirs} --max-warnings=0 --fix`,
       scripts,
     ),
   };
@@ -201,18 +201,16 @@ function updateDevDependencies(
       "@typescript/native": "catalog:dev",
       typescript: "catalog:dev",
     }),
-    ...when(context.needsEslint, {
-      eslint: "catalog:dev",
-      "eslint-config-prettier": "catalog:dev",
+    ...when(context.needsOxlint, {
       "eslint-plugin-check-file": "catalog:dev",
-      "eslint-plugin-unused-imports": "catalog:dev",
+      oxlint: "catalog:dev",
+      "oxlint-tsgolint": "catalog:dev",
     }),
     rimraf: "catalog:dev",
     ...when(context.needsTsdown, {
       publint: "catalog:dev",
       tsdown: "catalog:dev",
     }),
-    ...when(context.needsEslint, { "typescript-eslint": "catalog:dev" }),
   };
 }
 

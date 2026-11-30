@@ -5,11 +5,5 @@
       "entry": [".meta-updater/main.mjs"]
     }
   },
-  "ignoreDependencies": [
-    "eslint-config-prettier",
-    "eslint-plugin-check-file",
-    "eslint-plugin-unused-imports",
-    "oxc-minify",
-    "typescript-eslint"
-  ]
+  "ignoreDependencies": ["oxc-minify"]
 }

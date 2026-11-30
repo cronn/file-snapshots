@@ -16,14 +16,14 @@ updates:
         patterns:
           - "vitest"
           - "@vitest/*"
-      eslint:
+      oxlint:
         applies-to: version-updates
         update-types:
           - "major"
         patterns:
-          - "eslint"
-          - "typescript-eslint"
-          - "eslint-*"
+          - "oxlint"
+          - "oxlint-tsgolint"
+          - "eslint-plugin-*"
       npm-minor-patch:
         applies-to: version-updates
         update-types:

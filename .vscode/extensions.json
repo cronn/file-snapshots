@@ -1,7 +1,3 @@
 {
-  "recommendations": [
-    "typescriptteam.native-preview",
-    "dbaeumer.vscode-eslint",
-    "oxc.oxc-vscode"
-  ]
+  "recommendations": ["typescriptteam.native-preview", "oxc.oxc-vscode"]
 }

@@ -19,21 +19,19 @@
   "scripts": {
     "clean": "rimraf .turbo",
     "compile": "tsc",
-    "lint:check": "eslint src/ --max-warnings=0",
-    "lint:fix": "eslint src/ --max-warnings=0 --fix"
+    "lint:check": "oxlint src/ --max-warnings=0",
+    "lint:fix": "oxlint src/ --max-warnings=0 --fix"
   },
   "devDependencies": {
     "@cronn/shared-configs": "workspace:*",
     "@npm/types": "catalog:dev",
     "@types/node": "catalog:dev",
     "@typescript/native": "catalog:dev",
-    "eslint": "catalog:dev",
-    "eslint-config-prettier": "catalog:dev",
     "eslint-plugin-check-file": "catalog:dev",
-    "eslint-plugin-unused-imports": "catalog:dev",
+    "oxlint": "catalog:dev",
+    "oxlint-tsgolint": "catalog:dev",
     "rimraf": "catalog:dev",
-    "typescript": "catalog:dev",
-    "typescript-eslint": "catalog:dev"
+    "typescript": "catalog:dev"
   },
   "devEngines": {
     "packageManager": {
