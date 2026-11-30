@@ -33,7 +33,6 @@
     "@cronn/shared-configs": "workspace:*",
     "@playwright/test": "catalog:dev",
     "@typescript/native": "catalog:dev",
-    "eslint-plugin-check-file": "catalog:dev",
     "oxlint": "catalog:dev",
     "oxlint-tsgolint": "catalog:dev",
     "publint": "catalog:dev",
