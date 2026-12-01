@@ -1,4 +1,4 @@
-# Semantic Snapshots
+# JSON Snapshot
 
 The `toMatchSemanticSnapshotFile` matcher provides a general-purpose snapshot covering the semantic structure of the target element. It includes all supported roles and attributes, providing a high test coverage. The format is optimized to be human-readable, but large and complex HTML structures will result in complex snapshots as well.
 
