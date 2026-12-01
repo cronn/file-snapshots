@@ -84,8 +84,8 @@ export default defineConfig({
               link: "/playwright/semantic-snapshots/",
             },
             {
-              text: "Semantic Snapshots",
-              link: "/playwright/semantic-snapshots/semantic-snapshots",
+              text: "JSON Snapshot",
+              link: "/playwright/semantic-snapshots/json-snapshot",
             },
             {
               text: "Markdown Table Snapshot",

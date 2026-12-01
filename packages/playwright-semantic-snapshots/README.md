@@ -102,7 +102,7 @@ test("matches semantic snapshot", async ({ page }) => {
 }
 ```
 
-Snapshots can be narrowed down using a `filter` and customized per role using `transformers`. See [Semantic Snapshots](https://cronn.github.io/file-snapshots/playwright/semantic-snapshots/semantic-snapshots).
+Snapshots can be narrowed down using a `filter` and customized per role using `transformers`. See [JSON Snapshot](https://cronn.github.io/file-snapshots/playwright/semantic-snapshots/json-snapshot).
 
 ### Markdown Table Snapshots
 
