@@ -3,9 +3,9 @@
 The `toMatchSemanticSnapshotFile` matcher provides a general-purpose snapshot covering the semantic structure of the target element. It includes all supported roles and attributes, providing a high test coverage. The format is optimized to be human-readable, but large and complex HTML structures will result in complex snapshots as well.
 
 ```ts
-import { defineElementSnapshotMatchers } from "@cronn/element-snapshot";
+import { defineSemanticSnapshotMatchers } from "@cronn/playwright-semantic-snapshots";
 
-const expect = defineElementSnapshotMatchers();
+const expect = defineSemanticSnapshotMatchers();
 
 test("matches semantic snapshot", async ({ page }) => {
   await page.setContent(`
@@ -81,7 +81,7 @@ The default transformation can be replaced per role with `transformers`. A trans
 > Transformers operate on element snapshots and are keyed by role. They are unrelated to the value-masking [normalizers](/general/normalizers) of `@cronn/lib-file-snapshots`, which are also available on `toMatchSemanticSnapshotFile` as the `normalizers` option and applied to the resulting JSON.
 
 ```ts
-import { getTextContent } from "@cronn/element-snapshot";
+import { getTextContent } from "@cronn/playwright-semantic-snapshots";
 
 test("transforms list items", async ({ page }) => {
   await page.setContent(`
@@ -126,7 +126,7 @@ await expect(page.getByRole("list")).toMatchSemanticSnapshotFile({
 While `transformers` replace the transformation of individual roles, `defaultTransformer` replaces it for **all** roles. It receives every snapshot for which no role-based transformer is registered, so role-based transformers always take precedence.
 
 ```ts
-import { getTextContent } from "@cronn/element-snapshot";
+import { getTextContent } from "@cronn/playwright-semantic-snapshots";
 
 test("applies default transformer", async ({ page }) => {
   await page.setContent(`
@@ -202,8 +202,8 @@ test("applies default transformer to descendants", async ({ page }) => {
 The `semanticSnapshot` function provides more flexibility than the `toMatchSemanticSnapshotFile` matcher, because it returns the snapshot result as a JavaScript object instead of directly writing it to a file. This makes it suitable for composing custom assertions:
 
 ```ts
-import { semanticSnapshot } from "@cronn/element-snapshot";
 import { defineFileSnapshotMatchers } from "@cronn/playwright-file-snapshots";
+import { semanticSnapshot } from "@cronn/playwright-semantic-snapshots";
 
 const expect = defineFileSnapshotMatchers();
 

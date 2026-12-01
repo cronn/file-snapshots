@@ -403,70 +403,6 @@ importers:
         specifier: catalog:dev
         version: 1.8.2(vite@8.3.5)
 
-  packages/element-snapshot:
-    dependencies:
-      '@cronn/lib-file-snapshots':
-        specifier: workspace:*
-        version: link:../lib-file-snapshots
-      '@cronn/playwright-file-snapshots':
-        specifier: workspace:*
-        version: link:../playwright-file-snapshots
-      package-directory:
-        specifier: catalog:prod
-        version: 8.2.0
-    devDependencies:
-      '@arethetypeswrong/core':
-        specifier: catalog:dev
-        version: 0.18.5
-      '@cronn/file-snapshots-cli':
-        specifier: workspace:*
-        version: link:../file-snapshots-cli
-      '@cronn/shared-configs':
-        specifier: workspace:*
-        version: link:../shared-configs
-      '@cronn/test-utils':
-        specifier: workspace:*
-        version: link:../test-utils
-      '@cronn/vitest-file-snapshots':
-        specifier: workspace:*
-        version: link:../vitest-file-snapshots
-      '@playwright/test':
-        specifier: catalog:dev
-        version: 1.65.1
-      '@types/node':
-        specifier: catalog:dev
-        version: 26.6.6
-      '@typescript/native':
-        specifier: catalog:dev
-        version: typescript@7.0.2
-      '@vitest/coverage-v8':
-        specifier: catalog:dev
-        version: 5.1.1(vitest@5.1.1)
-      node:
-        specifier: runtime:26.13.1
-        version: runtime:26.13.1
-      oxlint:
-        specifier: catalog:dev
-        version: 1.94.0(oxlint-tsgolint@7.0.2008)
-      oxlint-tsgolint:
-        specifier: catalog:dev
-        version: 7.0.2008
-      publint:
-        specifier: catalog:dev
-        version: 0.3.25
-      rimraf:
-        specifier: catalog:dev
-        version: 6.1.4
-      tsdown:
-        specifier: catalog:dev
-        version: 0.23.7(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(publint@0.3.25)
-      typescript:
-        specifier: catalog:dev
-        version: '@typescript/typescript6@6.0.2'
-      vitest:
-        specifier: catalog:dev
-        version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(vite@8.3.5)
-
   packages/file-snapshots-cli:
     devDependencies:
       '@arethetypeswrong/core':
@@ -606,6 +542,70 @@ importers:
       '@cronn/shared-configs':
         specifier: workspace:*
         version: link:../shared-configs
+      '@playwright/test':
+        specifier: catalog:dev
+        version: 1.65.1
+      '@types/node':
+        specifier: catalog:dev
+        version: 26.6.6
+      '@typescript/native':
+        specifier: catalog:dev
+        version: typescript@7.0.2
+      '@vitest/coverage-v8':
+        specifier: catalog:dev
+        version: 5.1.1(vitest@5.1.1)
+      node:
+        specifier: runtime:26.13.1
+        version: runtime:26.13.1
+      oxlint:
+        specifier: catalog:dev
+        version: 1.94.0(oxlint-tsgolint@7.0.2008)
+      oxlint-tsgolint:
+        specifier: catalog:dev
+        version: 7.0.2008
+      publint:
+        specifier: catalog:dev
+        version: 0.3.25
+      rimraf:
+        specifier: catalog:dev
+        version: 6.1.4
+      tsdown:
+        specifier: catalog:dev
+        version: 0.23.7(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(publint@0.3.25)
+      typescript:
+        specifier: catalog:dev
+        version: '@typescript/typescript6@6.0.2'
+      vitest:
+        specifier: catalog:dev
+        version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(vite@8.3.5)
+
+  packages/playwright-semantic-snapshots:
+    dependencies:
+      '@cronn/lib-file-snapshots':
+        specifier: workspace:*
+        version: link:../lib-file-snapshots
+      '@cronn/playwright-file-snapshots':
+        specifier: workspace:*
+        version: link:../playwright-file-snapshots
+      package-directory:
+        specifier: catalog:prod
+        version: 8.2.0
+    devDependencies:
+      '@arethetypeswrong/core':
+        specifier: catalog:dev
+        version: 0.18.5
+      '@cronn/file-snapshots-cli':
+        specifier: workspace:*
+        version: link:../file-snapshots-cli
+      '@cronn/shared-configs':
+        specifier: workspace:*
+        version: link:../shared-configs
+      '@cronn/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
+      '@cronn/vitest-file-snapshots':
+        specifier: workspace:*
+        version: link:../vitest-file-snapshots
       '@playwright/test':
         specifier: catalog:dev
         version: 1.65.1

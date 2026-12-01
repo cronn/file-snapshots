@@ -5,7 +5,7 @@ import type { PlaywrightValidationFileMatcherConfig } from "@cronn/playwright-fi
 import { defineFileSnapshotMatchers } from "@cronn/playwright-file-snapshots";
 import { setupSnapshotTest } from "@cronn/test-utils/playwright";
 
-import { defineElementSnapshotMatchers } from "../playwright/matchers";
+import { defineSemanticSnapshotMatchers } from "../playwright/matchers";
 import { rawSnapshot } from "../playwright/snapshot";
 
 const config: PlaywrightValidationFileMatcherConfig = {
@@ -15,7 +15,7 @@ const config: PlaywrightValidationFileMatcherConfig = {
 
 export const expect = mergeExpects(
   defineFileSnapshotMatchers(config),
-  defineElementSnapshotMatchers(config),
+  defineSemanticSnapshotMatchers(config),
 );
 
 export async function matchRawElementSnapshot(

@@ -11,7 +11,7 @@ File snapshots can help to increase test coverage by enabling assertions which c
 - Zero configuration: snapshot files are named based on the test name
 - Multiple snapshot formats: JSON, text
 - Snapshot retries: avoid flaky tests by retrying snapshots
-- ARIA and element snapshots: Achieve high test coverage by snapshotting the semantical structure and accessible contents of a page
+- ARIA and semantic snapshots: Achieve high test coverage by snapshotting the semantical structure and accessible contents of a page
 
 ## Quick Start
 
@@ -99,14 +99,14 @@ test("matches ARIA snapshot", async ({ page }) => {
 
 [Learn more about ARIA Snapshots →](/playwright/aria-snapshots)
 
-### Element Snapshots
+### Semantic Snapshots
 
-Element Snapshots are an alternative to ARIA Snapshots, providing a higher coverage of HTML and ARIA attributes as well as the ability to implement custom snapshots, e.g. for Markdown Tables.
+Semantic Snapshots are an alternative to ARIA Snapshots, providing a higher coverage of HTML and ARIA attributes as well as the ability to implement custom snapshots, e.g. for Markdown Tables.
 
 ```ts
-import { defineElementSnapshotMatchers } from "@cronn/element-snapshot";
+import { defineSemanticSnapshotMatchers } from "@cronn/playwright-semantic-snapshots";
 
-const expect = defineElementSnapshotMatchers();
+const expect = defineSemanticSnapshotMatchers();
 
 test("matches semantic snapshot", async ({ page }) => {
   await expect(page.getByRole("main")).toMatchSemanticSnapshotFile();
@@ -136,7 +136,7 @@ test("matches semantic snapshot", async ({ page }) => {
 }
 ```
 
-[Learn more about Element Snapshots →](/playwright/element-snapshots/)
+[Learn more about Semantic Snapshots →](/playwright/semantic-snapshots/)
 
 ## Next Steps
 

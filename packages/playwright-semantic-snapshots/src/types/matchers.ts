@@ -10,7 +10,7 @@ import type { SemanticSnapshotOptions } from "../playwright/snapshot";
 
 import type { PlaywrightTarget } from "./utils";
 
-export interface ElementSnapshotMatchers {
+export interface SemanticSnapshotMatchers {
   toMatchSemanticSnapshotFile: (
     actual: PlaywrightTarget,
     options?: MatchSemanticSnapshotFileOptions,

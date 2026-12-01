@@ -1,4 +1,4 @@
-export { defineElementSnapshotMatchers } from "./playwright/matchers";
+export { defineSemanticSnapshotMatchers } from "./playwright/matchers";
 
 export type { ElementRole } from "./types/role";
 export type { ElementSnapshot, NodeRole, NodeSnapshot } from "./types/snapshot";
@@ -29,7 +29,7 @@ export type {
 } from "./types/elements/table";
 export type { TreeItemSnapshot } from "./types/elements/tree";
 export type {
-  ElementSnapshotMatchers,
+  SemanticSnapshotMatchers,
   MatchMarkdownTableSnapshotFileOptions,
   MatchSemanticSnapshotFileOptions,
 } from "./types/matchers";

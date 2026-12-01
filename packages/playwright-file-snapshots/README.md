@@ -200,6 +200,6 @@ See [Configuration](https://cronn.github.io/file-snapshots/playwright/configurat
 
 ## Related Packages
 
-- [`@cronn/element-snapshot`](https://www.npmjs.com/package/@cronn/element-snapshot) — snapshots of the semantic structure of a page
+- [`@cronn/playwright-semantic-snapshots`](https://www.npmjs.com/package/@cronn/playwright-semantic-snapshots) — snapshots of the semantic structure of a page
 - [`@cronn/aria-snapshot`](https://www.npmjs.com/package/@cronn/aria-snapshot) — JSON-based ARIA snapshots
 - [`@cronn/file-snapshots-cli`](https://www.npmjs.com/package/@cronn/file-snapshots-cli) — CLI for detecting unused file snapshots

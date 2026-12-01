@@ -76,24 +76,24 @@ export default defineConfig({
           ],
         },
         {
-          text: "Element Snapshots",
+          text: "Semantic Snapshots",
           collapsed: false,
           items: [
             {
               text: "Getting Started",
-              link: "/playwright/element-snapshots/",
+              link: "/playwright/semantic-snapshots/",
             },
             {
               text: "Semantic Snapshots",
-              link: "/playwright/element-snapshots/semantic-snapshots",
+              link: "/playwright/semantic-snapshots/semantic-snapshots",
             },
             {
               text: "Markdown Table Snapshot",
-              link: "/playwright/element-snapshots/markdown-table-snapshot",
+              link: "/playwright/semantic-snapshots/markdown-table-snapshot",
             },
             {
               text: "Custom Snapshots",
-              link: "/playwright/element-snapshots/custom-snapshots",
+              link: "/playwright/semantic-snapshots/custom-snapshots",
             },
           ],
         },
