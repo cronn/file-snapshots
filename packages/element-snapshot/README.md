@@ -2,7 +2,40 @@
 
 Element snapshots for Playwright.
 
-[Read the full documentation](https://cronn.github.io/file-snapshots/playwright/element-snapshots/)
+> [!IMPORTANT]
+> `@cronn/element-snapshot` has been renamed to [`@cronn/playwright-semantic-snapshots`](https://www.npmjs.com/package/@cronn/playwright-semantic-snapshots). This package will no longer receive updates.
+
+[Read the full documentation](https://cronn.github.io/file-snapshots/playwright/semantic-snapshots/)
+
+## Migration
+
+Replace the package:
+
+```shell
+pnpm remove @cronn/element-snapshot
+pnpm add -D @cronn/playwright-semantic-snapshots
+```
+
+Update the imports and the renamed exports:
+
+```ts
+// Before
+import { defineElementSnapshotMatchers } from "@cronn/element-snapshot";
+
+export const expect = defineElementSnapshotMatchers();
+
+// After
+import { defineSemanticSnapshotMatchers } from "@cronn/playwright-semantic-snapshots";
+
+export const expect = defineSemanticSnapshotMatchers();
+```
+
+| `@cronn/element-snapshot`       | `@cronn/playwright-semantic-snapshots` |
+| ------------------------------- | -------------------------------------- |
+| `defineElementSnapshotMatchers` | `defineSemanticSnapshotMatchers`       |
+| `ElementSnapshotMatchers`       | `SemanticSnapshotMatchers`             |
+
+All other exports, the matchers and the snapshot format are unchanged, so existing validation files remain valid.
 
 > [!NOTE]
 > Element Snapshots are currently experimental. Not all HTML elements, ARIA roles and attributes are covered. Breaking changes to the snapshot format are possible.
