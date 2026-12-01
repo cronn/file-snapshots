@@ -54,16 +54,16 @@ const expect = mergeExpects(defineFileSnapshotMatchers(), otherExpect);
 ```
 
 > [!TIP]
-> When using other custom matchers which are based on `@cronn/playwright-file-snapshots` (e.g. [`@cronn/element-snapshot`](/playwright/element-snapshots/)), you can use the `defineConfig` helper to define a shared configuration:
+> When using other custom matchers which are based on `@cronn/playwright-file-snapshots` (e.g. [`@cronn/playwright-semantic-snapshots`](/playwright/semantic-snapshots/)), you can use the `defineConfig` helper to define a shared configuration:
 >
 > ```ts [fixtures.ts]
 > import { mergeExpects } from "@playwright/test";
 >
-> import { defineElementSnapshotMatchers } from "@cronn/element-snapshot";
 > import {
 >   defineConfig,
 >   defineFileSnapshotMatchers,
 > } from "@cronn/playwright-file-snapshots";
+> import { defineSemanticSnapshotMatchers } from "@cronn/playwright-semantic-snapshots";
 >
 > const config = defineConfig({
 >   updateDelay: 1000,
@@ -71,7 +71,7 @@ const expect = mergeExpects(defineFileSnapshotMatchers(), otherExpect);
 >
 > const expect = mergeExpects(
 >   defineFileSnapshotMatchers(config),
->   defineElementSnapshotMatchers(config),
+>   defineSemanticSnapshotMatchers(config),
 > );
 > ```
 

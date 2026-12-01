@@ -1,61 +1,28 @@
-# Playwright Element Snapshots
+# Playwright Semantic Snapshots
 
-Element snapshots for Playwright.
-
-> [!IMPORTANT]
-> `@cronn/element-snapshot` has been renamed to [`@cronn/playwright-semantic-snapshots`](https://www.npmjs.com/package/@cronn/playwright-semantic-snapshots). This package will no longer receive updates.
+Semantic snapshots for Playwright.
 
 [Read the full documentation](https://cronn.github.io/file-snapshots/playwright/semantic-snapshots/)
 
-## Migration
-
-Replace the package:
-
-```shell
-pnpm remove @cronn/element-snapshot
-pnpm add -D @cronn/playwright-semantic-snapshots
-```
-
-Update the imports and the renamed exports:
-
-```ts
-// Before
-import { defineElementSnapshotMatchers } from "@cronn/element-snapshot";
-
-export const expect = defineElementSnapshotMatchers();
-
-// After
-import { defineSemanticSnapshotMatchers } from "@cronn/playwright-semantic-snapshots";
-
-export const expect = defineSemanticSnapshotMatchers();
-```
-
-| `@cronn/element-snapshot`       | `@cronn/playwright-semantic-snapshots` |
-| ------------------------------- | -------------------------------------- |
-| `defineElementSnapshotMatchers` | `defineSemanticSnapshotMatchers`       |
-| `ElementSnapshotMatchers`       | `SemanticSnapshotMatchers`             |
-
-All other exports, the matchers and the snapshot format are unchanged, so existing validation files remain valid.
-
 > [!NOTE]
-> Element Snapshots are currently experimental. Not all HTML elements, ARIA roles and attributes are covered. Breaking changes to the snapshot format are possible.
+> Semantic Snapshots are currently experimental. Not all HTML elements, ARIA roles and attributes are covered. Breaking changes to the snapshot format are possible.
 
-Element Snapshots capture the semantic structure and accessible contents of a page, inspired by [Playwright's ARIA Snapshots](https://playwright.dev/docs/aria-snapshots). They cover additional properties like validation attributes of form inputs and are optimized for JSON serialization. They are stored as file snapshots using [`@cronn/playwright-file-snapshots`](https://www.npmjs.com/package/@cronn/playwright-file-snapshots).
+Semantic Snapshots capture the semantic structure and accessible contents of a page, inspired by [Playwright's ARIA Snapshots](https://playwright.dev/docs/aria-snapshots). They cover additional properties like validation attributes of form inputs and are optimized for JSON serialization. They are stored as file snapshots using [`@cronn/playwright-file-snapshots`](https://www.npmjs.com/package/@cronn/playwright-file-snapshots).
 
 ## Getting Started
 
 ### Installation
 
 ```shell
-pnpm add -D @cronn/element-snapshot
+pnpm add -D @cronn/playwright-semantic-snapshots
 ```
 
 ```shell
-npm install -D @cronn/element-snapshot
+npm install -D @cronn/playwright-semantic-snapshots
 ```
 
 ```shell
-yarn add -D @cronn/element-snapshot
+yarn add -D @cronn/playwright-semantic-snapshots
 ```
 
 ### Configuration
@@ -63,9 +30,9 @@ yarn add -D @cronn/element-snapshot
 Define a reusable `expect` export (e.g. in `fixtures.ts`):
 
 ```ts
-import { defineElementSnapshotMatchers } from "@cronn/element-snapshot";
+import { defineSemanticSnapshotMatchers } from "@cronn/playwright-semantic-snapshots";
 
-export const expect = defineElementSnapshotMatchers();
+export const expect = defineSemanticSnapshotMatchers();
 ```
 
 The function accepts the same options as `defineFileSnapshotMatchers`. To combine both, define a shared configuration using `defineConfig`:
@@ -73,11 +40,11 @@ The function accepts the same options as `defineFileSnapshotMatchers`. To combin
 ```ts
 import { mergeExpects } from "@playwright/test";
 
-import { defineElementSnapshotMatchers } from "@cronn/element-snapshot";
 import {
   defineConfig,
   defineFileSnapshotMatchers,
 } from "@cronn/playwright-file-snapshots";
+import { defineSemanticSnapshotMatchers } from "@cronn/playwright-semantic-snapshots";
 
 const config = defineConfig({
   validationDir: "custom-data/validation",
@@ -86,7 +53,7 @@ const config = defineConfig({
 
 export const expect = mergeExpects(
   defineFileSnapshotMatchers(config),
-  defineElementSnapshotMatchers(config),
+  defineSemanticSnapshotMatchers(config),
 );
 ```
 
@@ -135,7 +102,7 @@ test("matches semantic snapshot", async ({ page }) => {
 }
 ```
 
-Snapshots can be narrowed down using a `filter` and customized per role using `transformers`. See [Semantic Snapshots](https://cronn.github.io/file-snapshots/playwright/element-snapshots/semantic-snapshots).
+Snapshots can be narrowed down using a `filter` and customized per role using `transformers`. See [Semantic Snapshots](https://cronn.github.io/file-snapshots/playwright/semantic-snapshots/semantic-snapshots).
 
 ### Markdown Table Snapshots
 
@@ -168,14 +135,14 @@ test("matches table snapshot", async ({ page }) => {
 | Mouse   | $25   |
 ```
 
-See [Markdown Table Snapshot](https://cronn.github.io/file-snapshots/playwright/element-snapshots/markdown-table-snapshot).
+See [Markdown Table Snapshot](https://cronn.github.io/file-snapshots/playwright/semantic-snapshots/markdown-table-snapshot).
 
 ### Snapshot Functions
 
 `semanticSnapshot` and `markdownTableSnapshot` return the snapshot instead of writing it to a file. Use them to compose snapshots with the matchers of `@cronn/playwright-file-snapshots`:
 
 ```ts
-import { semanticSnapshot } from "@cronn/element-snapshot";
+import { semanticSnapshot } from "@cronn/playwright-semantic-snapshots";
 
 test("matches composed snapshot", async ({ page }) => {
   await expect({

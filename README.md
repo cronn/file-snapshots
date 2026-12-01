@@ -14,7 +14,7 @@ For full documentation, visit [cronn.github.io/file-snapshots](https://cronn.git
 ## Further Packages
 
 - [`@cronn/lib-file-snapshots`](packages/lib-file-snapshots/README.md) — Core library for snapshot testing
-- [`@cronn/element-snapshot`](packages/element-snapshot/README.md) — Semantic snapshots for Playwright
+- [`@cronn/playwright-semantic-snapshots`](packages/playwright-semantic-snapshots/README.md) — Semantic snapshots for Playwright
 - [`@cronn/aria-snapshot`](packages/aria-snapshot/README.md) — JSON-based ARIA snapshots for Playwright
 - [`@cronn/file-snapshots-cli`](packages/file-snapshots-cli/README.md) — CLI for detecting unused file snapshots and cleaning snapshot outputs
 

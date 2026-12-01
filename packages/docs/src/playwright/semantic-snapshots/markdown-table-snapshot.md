@@ -7,15 +7,15 @@ The `toMatchMarkdownTableSnapshotFile` matcher creates a readable Markdown table
 Markdown table snapshots provide:
 
 - **Human-readable output**: Tables are rendered in Markdown format, making test snapshots easy to review
-- **Table-specific testing**: Focus on tabular data structure and content without the noise of full element snapshots
+- **Table-specific testing**: Focus on tabular data structure and content without the noise of full semantic snapshots
 - **Sort indicator support**: Optionally display sorting state for sortable column headers
 
 ## Usage
 
 ```ts
-import { defineElementSnapshotMatchers } from "@cronn/element-snapshot";
+import { defineSemanticSnapshotMatchers } from "@cronn/playwright-semantic-snapshots";
 
-const expect = defineElementSnapshotMatchers();
+const expect = defineSemanticSnapshotMatchers();
 
 test("matches table snapshot", async ({ page }) => {
   await expect(page.getByRole("table")).toMatchMarkdownTableSnapshotFile();
@@ -161,7 +161,7 @@ test("sorted table", async ({ page }) => {
 The `markdownTableSnapshot` function provides more flexibility than the `toMatchMarkdownTableSnapshotFile` matcher, because it returns the snapshot result as a Markdown string instead of directly writing it to a file. This makes it suitable for composing custom assertions:
 
 ```ts
-import { markdownTableSnapshot } from "@cronn/element-snapshot";
+import { markdownTableSnapshot } from "@cronn/playwright-semantic-snapshots";
 
 test("processes markdown table snapshot result", async ({ page }) => {
   await page.setContent(`

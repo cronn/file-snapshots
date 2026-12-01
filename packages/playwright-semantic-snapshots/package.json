@@ -1,8 +1,8 @@
 {
-  "name": "@cronn/element-snapshot",
-  "version": "0.35.4",
-  "description": "Element snapshots for Playwright",
-  "homepage": "https://cronn.github.io/file-snapshots/playwright/element-snapshots/",
+  "name": "@cronn/playwright-semantic-snapshots",
+  "version": "0.35.3",
+  "description": "Semantic snapshots for Playwright",
+  "homepage": "https://cronn.github.io/file-snapshots/playwright/semantic-snapshots/",
   "bugs": {
     "url": "https://github.com/cronn/file-snapshots/issues"
   },
@@ -11,7 +11,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cronn/file-snapshots.git",
-    "directory": "packages/element-snapshot"
+    "directory": "packages/playwright-semantic-snapshots"
   },
   "files": [
     "dist"
