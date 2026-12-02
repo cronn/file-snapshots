@@ -1,5 +1,11 @@
 # @cronn/file-snapshots-cli
 
+## 1.0.0
+
+### Major Changes
+
+- 1d72d28: Release first stable version 1.0.0
+
 ## 0.1.1
 
 ### Patch Changes
