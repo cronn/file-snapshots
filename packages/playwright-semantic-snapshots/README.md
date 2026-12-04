@@ -5,7 +5,7 @@ Semantic snapshots for Playwright.
 [Read the full documentation](https://cronn.github.io/file-snapshots/playwright/semantic-snapshots/)
 
 > [!NOTE]
-> Semantic Snapshots are currently experimental. Not all HTML elements, ARIA roles and attributes are covered. Breaking changes to the snapshot format are possible.
+> Not all HTML elements, ARIA roles and attributes are covered yet. If you are missing support for an element, role or attribute, please [create an issue](https://github.com/cronn/file-snapshots/issues).
 
 Semantic Snapshots capture the semantic structure and accessible contents of a page, inspired by [Playwright's ARIA Snapshots](https://playwright.dev/docs/aria-snapshots). They cover additional properties like validation attributes of form inputs and are optimized for JSON serialization. They are stored as file snapshots using [`@cronn/playwright-file-snapshots`](https://www.npmjs.com/package/@cronn/playwright-file-snapshots).
 
