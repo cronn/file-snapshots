@@ -2,6 +2,14 @@
   "name": "@cronn/aria-snapshot",
   "version": "2.1.1",
   "description": "JSON-based ARIA snapshots for Playwright",
+  "keywords": [
+    "accessibility",
+    "aria",
+    "aria snapshots",
+    "file snapshots",
+    "json",
+    "playwright"
+  ],
   "homepage": "https://cronn.github.io/file-snapshots/playwright/aria-snapshots",
   "bugs": {
     "url": "https://github.com/cronn/file-snapshots/issues"

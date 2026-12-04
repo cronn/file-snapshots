@@ -2,6 +2,15 @@
   "name": "@cronn/playwright-semantic-snapshots",
   "version": "0.36.0",
   "description": "Semantic snapshots for Playwright",
+  "keywords": [
+    "accessibility",
+    "aria",
+    "e2e testing",
+    "file snapshots",
+    "playwright",
+    "semantic snapshots",
+    "snapshot testing"
+  ],
   "homepage": "https://cronn.github.io/file-snapshots/playwright/semantic-snapshots/",
   "bugs": {
     "url": "https://github.com/cronn/file-snapshots/issues"
