@@ -1,5 +1,11 @@
 # @cronn/file-snapshots-cli
 
+## 1.0.1
+
+### Patch Changes
+
+- 33c3619: Add package keywords
+
 ## 1.0.0
 
 ### Major Changes

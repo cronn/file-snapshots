@@ -1,6 +1,6 @@
 {
   "name": "@cronn/file-snapshots-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CLI for finding unused file snapshots and cleaning snapshot outputs",
   "keywords": [
     "cleanup",

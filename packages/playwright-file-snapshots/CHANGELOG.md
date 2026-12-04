@@ -1,5 +1,13 @@
 # @cronn/playwright-file-snapshots
 
+## 2.4.2
+
+### Patch Changes
+
+- 33c3619: Add package keywords
+- Updated dependencies [33c3619]
+  - @cronn/lib-file-snapshots@1.3.2
+
 ## 2.4.1
 
 ### Patch Changes
