@@ -3,7 +3,11 @@
   "version": "3.1.1",
   "description": "Write tests with Vitest using file snapshots",
   "keywords": [
+    "approval testing",
     "file snapshots",
+    "golden master",
+    "snapshot testing",
+    "testing",
     "vitest"
   ],
   "homepage": "https://cronn.github.io/file-snapshots/vitest/",
