@@ -4,8 +4,8 @@ Semantic Snapshots are a custom snapshot implementation inspired by [Playwright'
 
 Semantic Snapshots are designed to be used in combination with [playwright-file-snapshots](/playwright/) for writing Playwright tests.
 
-::: warning Experimental
-Semantic Snapshots are currently experimental. Not all HTML elements, ARIA roles and attributes are covered. Breaking changes to the snapshot format are possible.
+::: info Coverage
+Not all HTML elements, ARIA roles and attributes are covered yet. If you are missing support for an element, role or attribute, please [create an issue](https://github.com/cronn/file-snapshots/issues).
 :::
 
 ## Installation
