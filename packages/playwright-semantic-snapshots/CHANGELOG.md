@@ -1,5 +1,18 @@
 # @cronn/playwright-semantic-snapshots
 
+## 1.0.0
+
+### Major Changes
+
+- 3ecc22e: Release first stable version 1.0.0
+
+### Patch Changes
+
+- 33c3619: Add package keywords
+- Updated dependencies [33c3619]
+  - @cronn/playwright-file-snapshots@2.4.2
+  - @cronn/lib-file-snapshots@1.3.2
+
 ## 0.36.0
 
 ### Minor Changes

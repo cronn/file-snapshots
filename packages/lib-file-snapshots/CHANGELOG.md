@@ -1,5 +1,11 @@
 # @cronn/lib-file-snapshots
 
+## 1.3.2
+
+### Patch Changes
+
+- 33c3619: Add package keywords
+
 ## 1.3.1
 
 ### Patch Changes
