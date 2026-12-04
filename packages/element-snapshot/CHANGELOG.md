@@ -1,5 +1,11 @@
 # @cronn/element-snapshot
 
+## 0.35.4
+
+### Patch Changes
+
+- 10030ea: Point README to the renamed package `@cronn/playwright-semantic-snapshots`
+
 ## 0.35.3
 
 ### Patch Changes
