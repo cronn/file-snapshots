@@ -19,19 +19,19 @@ catalogs:
     "yaml": ^2.9.1
   dev:
     "@arethetypeswrong/core": 0.18.5
-    "@changesets/cli": 3.0.3
+    "@changesets/cli": 3.1.0
     "@npm/types": 2.1.0
     "@playwright/test": 1.65.1
     "@pnpm/meta-updater": 2.0.6
-    "@types/node": 26.6.6
+    "@types/node": 26.6.11
     "@typescript/native": "npm:typescript@^7.0.2"
-    "@vitest/coverage-v8": 5.1.1
-    "@vitest/expect": 5.1.1
-    "knip": 6.48.0
-    "oxc-minify": 0.159.0
-    "oxfmt": 0.79.0
-    "oxlint": 1.94.0
-    "oxlint-tsgolint": 7.0.2008
+    "@vitest/coverage-v8": 5.1.2
+    "@vitest/expect": 5.1.2
+    "knip": 6.49.0
+    "oxc-minify": 0.160.0
+    "oxfmt": 0.80.0
+    "oxlint": 1.95.0
+    "oxlint-tsgolint": 7.0.2009
     "package-directory": 8.2.0
     "publint": 0.3.25
     "rimraf": 6.1.4
@@ -40,7 +40,7 @@ catalogs:
     "typescript": "npm:@typescript/typescript6@^6.0.2"
     "vitepress": 2.0.0-alpha.21
     "vitepress-plugin-group-icons": 1.8.2
-    "vitest": 5.1.1
+    "vitest": 5.1.2
 
 overrides:
   "@types/node@<26.6.5": ^26.6.5
