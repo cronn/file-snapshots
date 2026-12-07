@@ -1,0 +1,11 @@
+[
+  {
+    "textbox": "Notes",
+    "placeholder": "Optional"
+  },
+  {
+    "list": [
+      "Apple"
+    ]
+  }
+]

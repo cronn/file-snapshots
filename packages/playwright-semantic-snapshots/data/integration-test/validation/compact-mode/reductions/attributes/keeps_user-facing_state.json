@@ -1,0 +1,31 @@
+[
+  {
+    "textbox": "Name",
+    "value": "Jane",
+    "required": true,
+    "invalid": true
+  },
+  {
+    "textbox": "ID",
+    "value": "42",
+    "readonly": true
+  },
+  {
+    "checkbox": "Agree",
+    "checked": true,
+    "disabled": true
+  },
+  {
+    "button": "Bold",
+    "pressed": true
+  },
+  {
+    "button": "Menu"
+  },
+  {
+    "tablist": {
+      "tab": "Tab",
+      "selected": true
+    }
+  }
+]

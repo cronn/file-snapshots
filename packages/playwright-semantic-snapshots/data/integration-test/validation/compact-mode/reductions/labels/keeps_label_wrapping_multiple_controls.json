@@ -1,0 +1,13 @@
+{
+  "label": [
+    "Range",
+    {
+      "textbox": "Range",
+      "value": "1"
+    },
+    {
+      "textbox": "",
+      "value": "2"
+    }
+  ]
+}

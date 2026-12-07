@@ -1,0 +1,24 @@
+{
+  "table": [
+    {
+      "row": [
+        {
+          "columnheader": "Price"
+        },
+        {
+          "columnheader": "Price"
+        }
+      ]
+    },
+    {
+      "row": [
+        {
+          "cell": "$1"
+        },
+        {
+          "cell": "$2"
+        }
+      ]
+    }
+  ]
+}

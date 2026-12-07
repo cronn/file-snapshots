@@ -1,3 +1,5 @@
+import { reduceSnapshots } from "../transformers/compact-snapshot-reducer";
+import { compactSnapshotTransformer } from "../transformers/compact-snapshot-transformer";
 import { semanticSnapshotTransformer } from "../transformers/semantic-snapshot-transformer";
 import type { NodeSnapshot } from "../types/snapshot";
 import type {
@@ -14,6 +16,7 @@ interface SnapshotSerializerOptions {
   recurseFilter?: boolean;
   transformers?: RoleBasedSnapshotTransformers;
   defaultTransformer?: DefaultSnapshotTransformer;
+  compact?: boolean;
 }
 
 export class SnapshotSerializer {
@@ -21,18 +24,24 @@ export class SnapshotSerializer {
   private readonly recurseFilter: boolean;
   private readonly transformers: RoleBasedSnapshotTransformers;
   private readonly defaultTransformer: DefaultSnapshotTransformer;
+  private readonly compact: boolean;
 
   public constructor(options: SnapshotSerializerOptions = {}) {
     this.filter = options.filter;
     this.recurseFilter = options.recurseFilter ?? false;
     this.transformers = { ...options.transformers };
+    this.compact = options.compact ?? false;
     this.defaultTransformer =
-      options.defaultTransformer ?? semanticSnapshotTransformer;
+      options.defaultTransformer ??
+      (this.compact ? compactSnapshotTransformer : semanticSnapshotTransformer);
   }
 
   public transform(snapshots: Array<NodeSnapshot>): unknown {
     const filteredSnapshots = this.filterSnapshots(snapshots);
-    const transformedSnapshots = filteredSnapshots.map(
+    const reducedSnapshots = this.compact
+      ? reduceSnapshots(filteredSnapshots)
+      : filteredSnapshots;
+    const transformedSnapshots = reducedSnapshots.map(
       this.transformSnapshotRecursive,
     );
 

@@ -1,0 +1,10 @@
+[
+  {
+    "checkbox": "Gift wrap",
+    "checked": true
+  },
+  {
+    "combobox": "Country",
+    "value": "Germany"
+  }
+]

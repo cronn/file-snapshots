@@ -1,0 +1,9 @@
+{
+  "region": "Cart",
+  "children": [
+    {
+      "heading": "Items"
+    },
+    "No items"
+  ]
+}

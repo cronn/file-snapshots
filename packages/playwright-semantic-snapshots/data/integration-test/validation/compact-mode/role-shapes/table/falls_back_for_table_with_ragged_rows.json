@@ -1,0 +1,19 @@
+{
+  "table": [
+    {
+      "row": [
+        {
+          "columnheader": "Product"
+        },
+        {
+          "columnheader": "Price"
+        }
+      ]
+    },
+    {
+      "row": {
+        "cell": "Laptop"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "list": [
+    {
+      "listitem": [
+        "Fruits",
+        {
+          "list": [
+            "Apple",
+            "Pear"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -50,6 +50,28 @@ export interface SemanticSnapshotOptions {
    * @default semanticSnapshotTransformer
    */
   defaultTransformer?: DefaultSnapshotTransformer;
+
+  /**
+   * Create a compact snapshot focusing on the visible content
+   *
+   * Removes details which are redundant or not visible for a user, e.g. labels
+   * repeating the name of their control, separators, link URLs or heading
+   * levels, while keeping the state of controls. Lists, tables and description
+   * lists of regular structure are serialized as arrays and objects. Irregular
+   * markup falls back to the explicit serialization of each element, so that
+   * deviations remain visible.
+   *
+   * The reduction is applied after the `filter`, but before `transformers`
+   * and the `defaultTransformer`.
+   *
+   * @default false
+   *
+   * @example
+   * await expect(page.getByRole("main")).toMatchSemanticSnapshotFile({
+   *   compact: true,
+   * });
+   */
+  compact?: boolean;
 }
 
 /**

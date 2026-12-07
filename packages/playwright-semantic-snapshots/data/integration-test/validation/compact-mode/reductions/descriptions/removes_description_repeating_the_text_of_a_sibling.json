@@ -1,0 +1,8 @@
+[
+  {
+    "textbox": "Email",
+    "value": "jane@example",
+    "invalid": true
+  },
+  "Enter a valid email address"
+]

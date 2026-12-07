@@ -1,0 +1,7 @@
+{
+  "combobox": "Country",
+  "children": {
+    "option": "Germany",
+    "disabled": true
+  }
+}

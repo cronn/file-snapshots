@@ -1,0 +1,16 @@
+{
+  "table": "",
+  "description": "Order items",
+  "children": [
+    {
+      "row": {
+        "columnheader": "Product"
+      }
+    },
+    {
+      "row": {
+        "cell": "Laptop"
+      }
+    }
+  ]
+}

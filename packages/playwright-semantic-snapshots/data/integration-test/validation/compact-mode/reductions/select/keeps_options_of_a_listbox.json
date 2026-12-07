@@ -1,0 +1,12 @@
+{
+  "listbox": "Fruits",
+  "children": [
+    {
+      "option": "Apple",
+      "selected": true
+    },
+    {
+      "option": "Pear"
+    }
+  ]
+}
