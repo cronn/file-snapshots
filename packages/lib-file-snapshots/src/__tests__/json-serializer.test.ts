@@ -58,6 +58,24 @@ test(
     undefinedValue: undefined,
   }),
 );
+test(
+  "object with __proto__ key",
+  jsonSerializerTest(JSON.parse('{"before":1,"__proto__":"value","after":2}')),
+);
+test(
+  "object with __proto__ key of type object",
+  jsonSerializerTest(JSON.parse('{"__proto__":{"key":"value"}}')),
+);
+test("when object has __proto__ key, does not pollute prototypes", () => {
+  const serialized = new JsonSerializer().serialize(
+    JSON.parse('{"__proto__":{"polluted":true}}'),
+  );
+
+  expect(serialized).toBe(
+    '{\n  "__proto__": {\n    "polluted": true\n  }\n}\n',
+  );
+  expect({}).not.toHaveProperty("polluted");
+});
 
 test(
   "array",
@@ -84,6 +102,10 @@ test(
       ["key2", "item2"],
     ]),
   ),
+);
+test(
+  "Map with __proto__ key",
+  jsonSerializerTest(new Map([["__proto__", "value"]])),
 );
 
 test(

@@ -43,6 +43,14 @@ export interface JsonNormalizerContext {
   index?: number;
 }
 
+/**
+ * Creates an object without prototype, so that a `__proto__` key is stored as
+ * an own property instead of invoking the `Object.prototype.__proto__` setter.
+ */
+function createRecord(): Record<string, unknown> {
+  return Object.create(null) as Record<string, unknown>;
+}
+
 export class JsonSerializer implements SnapshotSerializer<unknown> {
   public readonly fileExtension = "json";
 
@@ -205,7 +213,7 @@ export class JsonSerializer implements SnapshotSerializer<unknown> {
   }
 
   private normalizePlainObject(value: object): JsonValue {
-    const normalizedObject: Record<string, unknown> = {};
+    const normalizedObject = createRecord();
 
     for (const [key, propertyValue] of Object.entries(value)) {
       if (
@@ -231,7 +239,7 @@ export class JsonSerializer implements SnapshotSerializer<unknown> {
         object[key] = propertyValue;
         return object;
       },
-      {} as Record<string, unknown>,
+      createRecord(),
     );
   }
 
