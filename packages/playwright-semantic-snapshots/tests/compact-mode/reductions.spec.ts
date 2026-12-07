@@ -287,6 +287,21 @@ test.describe("text", () => {
     );
   });
 
+  test("does not merge inline formatting with text of a paragraph", async ({
+    page,
+  }) => {
+    await matchCompactSemanticSnapshot(
+      page,
+      html`
+        <div>
+          <p>Total</p>
+          <strong>$42</strong>
+          <p>incl. VAT</p>
+        </div>
+      `,
+    );
+  });
+
   test("keeps named inline formatting", async ({ page }) => {
     await matchCompactSemanticSnapshot(
       page,

@@ -12,12 +12,16 @@ import {
   textContentOf,
 } from "./compact-utils";
 
+/**
+ * - `inline`: text unwrapped from inline formatting, merged with adjacent text
+ * - `flow`: text of the parent block, merged with adjacent inline text
+ * - `block`: elements and text unwrapped from a block, never merged
+ */
+type ReducedNodeKind = "inline" | "flow" | "block";
+
 interface ReducedNode {
   node: CompactNode;
-  /**
-   * Text unwrapped from inline formatting, which is merged with adjacent text
-   */
-  isInlineText: boolean;
+  kind: ReducedNodeKind;
 }
 
 /** Roles which can be named by a `<label>` */
@@ -81,7 +85,7 @@ function reduceChildren(
 
 function reduceNode(node: CompactNode): Array<ReducedNode> {
   if (isTextNode(node)) {
-    return [blockNode(node)];
+    return [{ node, kind: "flow" }];
   }
 
   const element: GenericElementSnapshot = {
@@ -118,11 +122,11 @@ function reduceNode(node: CompactNode): Array<ReducedNode> {
 }
 
 function blockNode(node: CompactNode): ReducedNode {
-  return { node, isInlineText: false };
+  return { node, kind: "block" };
 }
 
 function inlineNode(node: CompactNode): ReducedNode {
-  return { node, isInlineText: isTextNode(node) };
+  return { node, kind: isTextNode(node) ? "inline" : "block" };
 }
 
 function reduceAttributes(
@@ -161,11 +165,13 @@ function mergeInlineTexts(nodes: Array<ReducedNode>): Array<CompactNode> {
       previous !== undefined &&
       isTextNode(previous.node) &&
       isTextNode(current.node) &&
-      (previous.isInlineText || current.isInlineText)
+      previous.kind !== "block" &&
+      current.kind !== "block" &&
+      (previous.kind === "inline" || current.kind === "inline")
     ) {
       mergedNodes[mergedNodes.length - 1] = {
         node: mergeTexts(previous.node, current.node),
-        isInlineText: true,
+        kind: "inline",
       };
     } else {
       mergedNodes.push(current);
