@@ -54,9 +54,12 @@ test(
 );
 test(
   "object with included undefined properties",
-  jsonSerializerTest({
-    undefinedValue: undefined,
-  }),
+  jsonSerializerTest(
+    {
+      undefinedValue: undefined,
+    },
+    { includeUndefinedObjectProperties: true },
+  ),
 );
 test(
   "object with __proto__ key",
