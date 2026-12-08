@@ -26,9 +26,6 @@ type DescriptionListEntry = [
 
 const BODY_CELL_ROLES: Array<ElementRole> = ["cell", "gridcell", "rowheader"];
 
-/** Page text which cannot be used as object key in all JSON tooling */
-const RESERVED_KEYS = new Set(["__proto__"]);
-
 /**
  * Transforms lists, tables and description lists of regular structure into
  * compact shapes, and every other snapshot like the default transformation.
@@ -306,10 +303,7 @@ function isNamedByContent(cell: GenericElementSnapshot): boolean {
  * Keys must be non-empty and unique, so that every element remains visible
  */
 function areValidKeys(keys: Array<string>): boolean {
-  return (
-    keys.every((key) => key !== "" && !RESERVED_KEYS.has(key)) &&
-    new Set(keys).size === keys.length
-  );
+  return keys.every((key) => key !== "") && new Set(keys).size === keys.length;
 }
 
 function isPlainElement(element: GenericElementSnapshot): boolean {

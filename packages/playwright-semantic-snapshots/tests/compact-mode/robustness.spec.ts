@@ -131,7 +131,7 @@ test("escapes text resembling format syntax", async ({ page }) => {
   );
 });
 
-test("falls back for page text which cannot be used as object key", async ({
+test("uses page text matching object prototype properties as key", async ({
   page,
 }) => {
   await matchCompactSemanticSnapshot(

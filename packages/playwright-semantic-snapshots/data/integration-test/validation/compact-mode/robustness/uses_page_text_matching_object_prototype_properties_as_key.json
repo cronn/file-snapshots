@@ -1,0 +1,15 @@
+[
+  {
+    "descriptionlist": {
+      "__proto__": "Prototype",
+      "constructor": "Constructor"
+    }
+  },
+  {
+    "table": [
+      {
+        "__proto__": "Cell"
+      }
+    ]
+  }
+]
