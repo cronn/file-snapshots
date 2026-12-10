@@ -72,6 +72,292 @@ await expect(page.getByRole("main")).toMatchSemanticSnapshotFile({
 | `recurseFilter`      | `false`                       | Recursively apply specified filter to children of filtered elements. By default, recursion ends when the filter returns `true` for an element. Should be `true` for filters intended to remove specific elements recursively. |
 | `transformers`       | see below                     | Replace the default transformation for specific roles. See [Role-based Transformers](#role-based-transformers).                                                                                                               |
 | `defaultTransformer` | `semanticSnapshotTransformer` | Replace the default transformation for all roles. See [Default Transformer](#default-transformer).                                                                                                                            |
+| `compact`            | `false`                       | Create a compact snapshot focusing on the visible content. See [Compact Mode](#compact-mode).                                                                                                                                 |
+
+## Compact Mode
+
+By default, a semantic snapshot covers all supported roles and attributes. This is ideal for smoke tests, but recurring snapshots in a test sequence (e.g. after each step of filling a form) become long and repeat details which are not relevant for the purpose of the test. The compact mode focuses on the content and state visible to a user:
+
+```ts
+await expect(page.getByRole("form")).toMatchSemanticSnapshotFile({
+  compact: true,
+});
+```
+
+Implementation details like heading levels or link URLs stay covered by full snapshots, e.g. in a separate smoke test.
+
+**Example:**
+
+```html
+<form aria-label="Shipping address">
+  <label for="email">Email</label>
+  <input
+    id="email"
+    type="email"
+    value="jane@example"
+    required
+    aria-invalid="true"
+    aria-describedby="email-error"
+  />
+  <p id="email-error">Enter a valid email address</p>
+  <label>
+    Country
+    <select>
+      <option>Germany</option>
+      <option selected>France</option>
+    </select>
+  </label>
+  <fieldset>
+    <legend>Delivery</legend>
+    <label><input type="radio" name="delivery" checked /> Standard</label>
+    <label><input type="radio" name="delivery" /> Express</label>
+  </fieldset>
+  <hr />
+  <button type="submit" disabled>Save address</button>
+</form>
+```
+
+::: code-group
+
+```json [Compact snapshot]
+{
+  "form": "Shipping address",
+  "children": [
+    {
+      "textbox": "Email",
+      "value": "jane@example",
+      "required": true,
+      "invalid": true
+    },
+    "Enter a valid email address",
+    {
+      "combobox": "Country",
+      "value": "France"
+    },
+    {
+      "group": "Delivery",
+      "children": [
+        {
+          "radio": "Standard",
+          "checked": true
+        },
+        {
+          "radio": "Express"
+        }
+      ]
+    },
+    {
+      "button": "Save address",
+      "disabled": true
+    }
+  ]
+}
+```
+
+```json [Full snapshot]
+{
+  "form": "Shipping address",
+  "children": [
+    {
+      "label": "Email"
+    },
+    {
+      "textbox": "Email",
+      "value": "jane@example",
+      "description": "Enter a valid email address",
+      "required": true,
+      "invalid": true
+    },
+    {
+      "paragraph": "Enter a valid email address"
+    },
+    {
+      "label": [
+        "Country",
+        {
+          "combobox": "Country",
+          "value": "France",
+          "children": [
+            {
+              "option": "Germany"
+            },
+            {
+              "option": "France",
+              "selected": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Delivery",
+      "children": [
+        {
+          "label": "Delivery"
+        },
+        {
+          "label": [
+            {
+              "radio": "Standard",
+              "checked": true
+            },
+            "Standard"
+          ]
+        },
+        {
+          "label": [
+            {
+              "radio": "Express"
+            },
+            "Express"
+          ]
+        }
+      ]
+    },
+    {
+      "separator": ""
+    },
+    {
+      "button": "Save address",
+      "disabled": true
+    }
+  ]
+}
+```
+
+:::
+
+### Reduced Elements and Attributes
+
+The compact mode removes details which are redundant or not visible to a user. Each reduction only applies when it cannot hide a deviation, so that potential errors in the markup remain visible:
+
+| Reduction                                                                                                                 | Kept when                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| A label wrapping a control is replaced by the control and its text which is not part of the name.                         | The label wraps more than one control.                                                             |
+| A text-only label is removed when a sibling control has the same name.                                                    | No sibling control has the label text as name, e.g. when the label does not reference the control. |
+| A legend is removed when its group has the same name.                                                                     | The group is named differently.                                                                    |
+| A region is replaced by its children when its first heading has the same name.                                            | The region is named differently.                                                                   |
+| The `description` of an element is removed when a sibling has the same text.                                              | The description is not visible as text of a sibling, e.g. when the referenced element is hidden.   |
+| Separators are removed.                                                                                                   | The separator has content.                                                                         |
+| Rowgroups (`<thead>`, `<tbody>`, `<tfoot>`) are replaced by their rows.                                                   | –                                                                                                  |
+| The options of a collapsed combobox (e.g. a `<select>`) are removed, its `value` is kept.                                 | The combobox is expanded or has no value.                                                          |
+| A paragraph containing only text is replaced by its text.                                                                 | The paragraph contains elements. Its text is never merged with other text.                         |
+| Inline formatting (`strong`, `emphasis`, `code`, `mark`, `subscript`, `superscript`) is merged into the surrounding text. | The element is named, e.g. by `aria-label`.                                                        |
+| The attributes `level`, `url`, `multiselectable` and `modal` are removed.                                                 | –                                                                                                  |
+| The attribute `placeholder` is removed when the control has a value.                                                      | The control is empty.                                                                              |
+
+All other attributes describing the state of an element (e.g. `value`, `checked`, `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `required`, `invalid`, `current` or `sort`) are kept.
+
+### Lists, Tables and Description Lists
+
+Lists, tables and description lists of regular structure are serialized as arrays and objects:
+
+::: code-group
+
+```html [List]
+<ul>
+  <li>Order placed</li>
+  <li>Payment confirmed</li>
+</ul>
+```
+
+```html [Table]
+<table>
+  <thead>
+    <tr>
+      <th aria-sort="ascending">Product</th>
+      <th>Qty</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Laptop</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>Mouse</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table>
+```
+
+```html [Description List]
+<dl>
+  <dt>Status</dt>
+  <dd>Processing</dd>
+  <dt>Color</dt>
+  <dd>Red</dd>
+  <dd>Blue</dd>
+</dl>
+```
+
+:::
+
+::: code-group
+
+```json [List]
+{
+  "list": ["Order placed", "Payment confirmed"]
+}
+```
+
+```json [Table]
+{
+  "table": [
+    {
+      "Product": "Laptop",
+      "Qty": "1"
+    },
+    {
+      "Product": "Mouse",
+      "Qty": "2"
+    }
+  ],
+  "sort": {
+    "Product": "ascending"
+  }
+}
+```
+
+```json [Description List]
+{
+  "descriptionlist": {
+    "Status": "Processing",
+    "Color": ["Red", "Blue"]
+  }
+}
+```
+
+:::
+
+A list is always serialized as an array, even when it contains a single item. List items, cells and definitions containing elements keep these elements, e.g. `{ "link": "Home" }`. List items and definitions with multiple children keep their role (e.g. `{ "listitem": ["Fruits", { "list": ["Apple", "Pear"] }] }`), so that arrays are never nested. A named table keeps its name, and its rows become its `children`.
+
+Whenever the structure is irregular, the element falls back to the explicit serialization of each element, so that the deviation remains visible:
+
+| Shape            | Falls back when                                                                                                                                                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List             | The list is empty or named, or contains other children than list items.                                                                                                                                                                       |
+| Table            | The first row does not consist of text-only column headers, column headers are empty or duplicate, a row has a different number of cells, cells span multiple columns or rows, a body row contains column headers, or there are no body rows. |
+| Description list | The list is empty or named, a definition precedes the first term, a term contains elements, is empty or duplicate, a term has no definition, or the list contains other children.                                                             |
+
+```json [List with an element which is not a list item]
+{
+  "list": [
+    {
+      "listitem": "Apple"
+    },
+    "Peach",
+    {
+      "listitem": "Pear"
+    }
+  ]
+}
+```
+
+### Combining with Other Options
+
+The compact mode is applied after the `filter`, but before `transformers` and the `defaultTransformer`, so transformers receive the reduced snapshots. The compact shapes of lists, tables and description lists are created for the whole element: to customize them, register a transformer for the roles `list`, `table`, `grid` or `descriptionlist`.
 
 ## Role-based Transformers
 

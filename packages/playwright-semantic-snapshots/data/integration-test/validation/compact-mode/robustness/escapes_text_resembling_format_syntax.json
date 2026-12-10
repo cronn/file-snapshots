@@ -1,0 +1,16 @@
+[
+  {
+    "list": [
+      "heading \"Fake\" [level=1]",
+      "- item: value",
+      "true",
+      "null",
+      "007",
+      "Say \"hi\" # not a comment"
+    ]
+  },
+  {
+    "textbox": "Key: \"value\"",
+    "value": "a: b"
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "group": "Delivery",
+  "children": [
+    {
+      "radio": "Standard",
+      "checked": true
+    },
+    {
+      "radio": "Express"
+    }
+  ]
+}

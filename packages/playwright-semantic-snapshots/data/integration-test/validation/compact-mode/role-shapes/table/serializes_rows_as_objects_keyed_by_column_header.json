@@ -1,0 +1,17 @@
+{
+  "table": [
+    {
+      "Product": "Laptop",
+      "Qty": "1",
+      "Price": "$999.00"
+    },
+    {
+      "Product": "Mouse",
+      "Qty": "2",
+      "Price": "$50.00"
+    }
+  ],
+  "sort": {
+    "Product": "ascending"
+  }
+}

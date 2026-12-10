@@ -1,0 +1,16 @@
+[
+  {
+    "heading": "Fruits",
+    "level": 1
+  },
+  {
+    "list": [
+      {
+        "listitem": "Apple"
+      },
+      {
+        "listitem": "Pear"
+      }
+    ]
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "navigation": "Main",
+  "children": {
+    "list": [
+      {
+        "link": "Home"
+      },
+      {
+        "link": "Orders",
+        "current": "page"
+      },
+      ""
+    ]
+  }
+}

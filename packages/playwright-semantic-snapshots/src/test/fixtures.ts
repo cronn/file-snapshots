@@ -6,7 +6,7 @@ import { defineFileSnapshotMatchers } from "@cronn/playwright-file-snapshots";
 import { setupSnapshotTest } from "@cronn/test-utils/playwright";
 
 import { defineSemanticSnapshotMatchers } from "../playwright/matchers";
-import { rawSnapshot } from "../playwright/snapshot";
+import { rawSnapshot, semanticSnapshot } from "../playwright/snapshot";
 
 const config: PlaywrightValidationFileMatcherConfig = {
   validationDir: "data/integration-test/validation",
@@ -34,4 +34,22 @@ export async function matchEmptyRawElementSnapshot(
   const bodyLocator = await setupSnapshotTest(page, content);
 
   await expect(rawSnapshot(bodyLocator)).resolves.toEqual([]);
+}
+
+export async function matchCompactSemanticSnapshot(
+  page: Page,
+  content: string,
+): Promise<void> {
+  const bodyLocator = await setupSnapshotTest(page, content);
+
+  await expect(bodyLocator).toMatchSemanticSnapshotFile({ compact: true });
+}
+
+export async function compactSemanticSnapshot(
+  page: Page,
+  content: string,
+): Promise<unknown> {
+  const bodyLocator = await setupSnapshotTest(page, content);
+
+  return await semanticSnapshot(bodyLocator, { compact: true });
 }

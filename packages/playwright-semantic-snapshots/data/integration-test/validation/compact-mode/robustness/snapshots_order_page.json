@@ -1,0 +1,101 @@
+[
+  {
+    "banner": {
+      "navigation": "Main",
+      "children": {
+        "list": [
+          {
+            "link": "Home"
+          },
+          {
+            "link": "Orders",
+            "current": "page"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "main": [
+      {
+        "heading": "Order #1042"
+      },
+      {
+        "heading": "Items"
+      },
+      {
+        "table": [
+          {
+            "Product": "Laptop",
+            "Qty": "1",
+            "Price": "$999.00"
+          },
+          {
+            "Product": "Mouse",
+            "Qty": "2",
+            "Price": "$50.00"
+          }
+        ],
+        "sort": {
+          "Product": "ascending"
+        }
+      },
+      {
+        "heading": "Summary"
+      },
+      {
+        "descriptionlist": {
+          "Status": "Processing",
+          "Payment": "Visa •••• 4242"
+        }
+      },
+      {
+        "heading": "Shipping"
+      },
+      {
+        "form": "Shipping address",
+        "children": [
+          {
+            "textbox": "Full name",
+            "value": "Jane Doe",
+            "required": true
+          },
+          {
+            "textbox": "Email",
+            "value": "jane@example",
+            "required": true,
+            "invalid": true
+          },
+          "Enter a valid email address",
+          {
+            "combobox": "Country",
+            "value": "France"
+          },
+          {
+            "group": "Delivery",
+            "children": [
+              {
+                "radio": "Standard",
+                "checked": true
+              },
+              {
+                "radio": "Express"
+              }
+            ]
+          },
+          {
+            "checkbox": "Gift wrap"
+          },
+          {
+            "textbox": "Notes",
+            "placeholder": "Optional"
+          },
+          {
+            "button": "Save address",
+            "disabled": true
+          }
+        ]
+      }
+    ]
+  }
+]
