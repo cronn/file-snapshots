@@ -17,3 +17,6 @@ playwright-report
 **/data/unit-test/output
 **/data/integration-test/output
 **/custom-data/output
+
+# Lavish Editor artifacts
+.lavish
