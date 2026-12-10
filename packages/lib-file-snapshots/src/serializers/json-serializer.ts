@@ -1,4 +1,9 @@
+import {
+  findJsonIncludes,
+  replaceJsonIncludes,
+} from "../references/json-includes";
 import type { NormalizerWithContext } from "../types/normalizer";
+import type { SnapshotInclude } from "../types/reference";
 import type { SnapshotSerializer } from "../types/serializer";
 import { addTrailingNewLine } from "../utils/file";
 import { isArray, isPlainObject, isString } from "../utils/guards";
@@ -69,7 +74,31 @@ export class JsonSerializer implements SnapshotSerializer<unknown> {
 
   public serialize(value: unknown): string {
     const jsonValue = this.normalizeValueRecursive(value);
-    const jsonString = JSON.stringify(jsonValue, undefined, this.indentSize);
+    return this.stringify(jsonValue);
+  }
+
+  public applyIncludes(
+    value: string,
+    includes: Array<SnapshotInclude>,
+  ): string {
+    if (includes.length === 0) {
+      return value;
+    }
+
+    const replacedValue = replaceJsonIncludes(JSON.parse(value), includes);
+    return this.stringify(replacedValue);
+  }
+
+  public findIncludes(value: string): Array<string> {
+    try {
+      return findJsonIncludes(JSON.parse(value));
+    } catch {
+      return [];
+    }
+  }
+
+  private stringify(value: unknown): string {
+    const jsonString = JSON.stringify(value, undefined, this.indentSize);
     return addTrailingNewLine(jsonString);
   }
 

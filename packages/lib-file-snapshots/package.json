@@ -41,6 +41,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "diff": "catalog:prod",
     "markdown-table": "catalog:prod"
   },
   "devDependencies": {

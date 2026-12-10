@@ -29,6 +29,22 @@ export interface ValidationFileMatcherConfig<TValue> {
    * @default "missing"
    */
   updateSnapshots?: UpdateSnapshotsType;
+
+  /**
+   * File paths of snapshots whose serialized value is replaced by a placeholder, wherever it occurs in the snapshot.
+   * Requires a serializer supporting includes.
+   *
+   * @example ["__global__/layout/header"]
+   */
+  includes?: Array<string>;
+
+  /**
+   * File path of a snapshot to store the snapshot as delta of.
+   * The snapshot is stored as unified diff against the base snapshot.
+   *
+   * @example "src/tests/feature/test/initial"
+   */
+  base?: string;
 }
 
 export type UpdateSnapshotsType = "all" | "missing" | "none";

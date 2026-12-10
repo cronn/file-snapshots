@@ -1,5 +1,5 @@
 import path from "node:path";
-import { type TestContext, expect, test } from "vitest";
+import { type TestContext, describe, expect, test } from "vitest";
 
 import { ValidationFileMatcher } from "../matcher/validation-file-matcher";
 import { JsonSerializer } from "../serializers/json-serializer";
@@ -9,7 +9,12 @@ import type {
   ValidationFileMatcherConfig,
   ValidationFileMatcherResult,
 } from "../types/matcher";
-import { normalizeFileName, readSnapshotFile } from "../utils/file";
+import {
+  addMissingFileMarker,
+  normalizeFileName,
+  readSnapshotFile,
+  writeSnapshotFile,
+} from "../utils/file";
 import {
   FailingSerializer,
   SNAPSHOTS_DIR,
@@ -216,3 +221,291 @@ test.for(["missing", "none"] as const)(
     await snapshotMatcherResult(context, changedMatcherResult);
   },
 );
+
+function writeValidationFile(
+  tmpDir: string,
+  fileName: string,
+  data: string,
+): void {
+  writeSnapshotFile(path.join(tmpDir, "validation", fileName), data);
+}
+
+const HEADER = { banner: "Header" };
+
+describe("include", () => {
+  test("replaces included snapshots with placeholders", async (context) => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(
+      tmpDir,
+      "__global__/header.json",
+      '{"banner":"Header"}',
+    );
+
+    const matcher = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "src/tests/feature/test",
+      serializer: new JsonSerializer(),
+      includes: ["__global__/header"],
+    });
+    const matcherResult = matcher.matchFileSnapshot([HEADER, "main"]);
+    matcherResult.writeFileSnapshots();
+
+    await snapshotMatcherResult(context, matcherResult, tmpDir);
+  });
+
+  test("ignores missing file marker of included snapshots", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(
+      tmpDir,
+      "header.json",
+      addMissingFileMarker('{"banner":"Header"}'),
+    );
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "test",
+      serializer: new JsonSerializer(),
+      includes: ["header"],
+    }).matchFileSnapshot([HEADER]);
+
+    expect(JSON.parse(matcherResult.actual)).toStrictEqual([
+      { $include: "header.json" },
+    ]);
+  });
+
+  test("ignores snapshot itself", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "header.json", '{"banner":"Header"}');
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "header",
+      serializer: new JsonSerializer(),
+      includes: ["header"],
+    }).matchFileSnapshot(HEADER);
+
+    expect(JSON.parse(matcherResult.actual)).toStrictEqual(HEADER);
+  });
+
+  test("ignores includes for serializers without include support", () => {
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(createTmpDir()),
+      filePath: "test",
+      serializer: new TextSerializer(),
+      includes: ["missing"],
+    }).matchFileSnapshot("value");
+
+    expect(matcherResult.actual).toBe("value\n");
+  });
+
+  test("when validation file of included snapshot is missing, throws error", () => {
+    const matcher = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(createTmpDir()),
+      filePath: "test",
+      serializer: new JsonSerializer(),
+      includes: ["missing"],
+    });
+
+    expect(() => matcher.matchFileSnapshot([HEADER])).toThrowError(
+      /^Missing validation file '.+' of referenced snapshot 'missing'\.$/,
+    );
+  });
+
+  test("when included snapshot is not found, reports it in message", async (context) => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "header.json", '{"banner":"Header"}');
+    writeValidationFile(
+      tmpDir,
+      "test.json",
+      new JsonSerializer().serialize([{ $include: "header.json" }]),
+    );
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "test",
+      serializer: new JsonSerializer(),
+      includes: ["header"],
+    }).matchFileSnapshot([{ banner: "Changed header" }]);
+
+    await snapshotMatcherResult(context, matcherResult, tmpDir);
+  });
+});
+
+describe("base", () => {
+  test("stores snapshot as delta of base", async (context) => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(
+      tmpDir,
+      "src/tests/feature/initial.txt",
+      "first\nsecond\n",
+    );
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "src/tests/feature/changed",
+      serializer: new TextSerializer(),
+      base: "src/tests/feature/initial",
+    }).matchFileSnapshot("first\nchanged");
+    matcherResult.writeFileSnapshots();
+
+    await snapshotMatcherResult(context, matcherResult, tmpDir);
+  });
+
+  test("when snapshot equals base, stores delta without hunks", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "initial.txt", "value\n");
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "reset",
+      serializer: new TextSerializer(),
+      base: "initial",
+    }).matchFileSnapshot("value");
+
+    expect(matcherResult.actual).toBe("--- initial.txt\n+++ reset.txt\n");
+  });
+
+  test("ignores missing file marker of base", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "initial.txt", addMissingFileMarker("value\n"));
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "reset",
+      serializer: new TextSerializer(),
+      base: "initial",
+    }).matchFileSnapshot("value");
+
+    expect(matcherResult.actual).toBe("--- initial.txt\n+++ reset.txt\n");
+  });
+
+  test("expands base stored as delta", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "initial.txt", "first\nsecond\n");
+    writeValidationFile(
+      tmpDir,
+      "changed.txt.diff",
+      "--- initial.txt\n+++ changed.txt\n@@ -1,2 +1,2 @@\n first\n-second\n+changed\n",
+    );
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "reset",
+      serializer: new TextSerializer(),
+      base: "changed",
+    }).matchFileSnapshot("first\nchanged");
+
+    expect(matcherResult.actual).toBe("--- changed.txt\n+++ reset.txt\n");
+  });
+
+  test("applies includes before creating delta", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "header.json", '{"banner":"Header"}');
+    writeValidationFile(
+      tmpDir,
+      "initial.json",
+      new JsonSerializer().serialize([{ $include: "header.json" }]),
+    );
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "reset",
+      serializer: new JsonSerializer(),
+      includes: ["header"],
+      base: "initial",
+    }).matchFileSnapshot([HEADER]);
+
+    expect(matcherResult.actual).toBe("--- initial.json\n+++ reset.json\n");
+  });
+
+  test("when base is snapshot itself, throws error", () => {
+    expect(
+      () =>
+        new ValidationFileMatcher({
+          ...temporarySnapshotDirs(createTmpDir()),
+          filePath: "test",
+          serializer: new TextSerializer(),
+          base: "test",
+        }),
+    ).toThrowError("Snapshot 'test' cannot be its own base.");
+  });
+
+  test("when validation file of base is missing, throws error", () => {
+    const matcher = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(createTmpDir()),
+      filePath: "test",
+      serializer: new TextSerializer(),
+      base: "missing",
+    });
+
+    expect(() => matcher.matchFileSnapshot("value")).toThrowError(
+      /^Missing validation file '.+' of referenced snapshot 'missing'\.$/,
+    );
+  });
+
+  test("when bases are cyclic, throws error", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(
+      tmpDir,
+      "first.txt.diff",
+      "--- second.txt\n+++ first.txt\n",
+    );
+    writeValidationFile(
+      tmpDir,
+      "second.txt.diff",
+      "--- first.txt\n+++ second.txt\n",
+    );
+
+    const matcher = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "test",
+      serializer: new TextSerializer(),
+      base: "first",
+    });
+
+    expect(() => matcher.matchFileSnapshot("value")).toThrowError(
+      "Cyclic snapshot references: test -> first -> second -> first",
+    );
+  });
+
+  test("when base of delta has other file extension, throws error", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(
+      tmpDir,
+      "changed.txt.diff",
+      "--- initial.md\n+++ changed.txt\n",
+    );
+
+    const matcher = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "test",
+      serializer: new TextSerializer(),
+      base: "changed",
+    });
+
+    expect(() => matcher.matchFileSnapshot("value")).toThrowError(
+      "Base 'initial.md' of delta snapshot 'changed' does not have file extension '.txt'.",
+    );
+  });
+
+  test("when delta of base does not apply, throws error", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "initial.txt", "other\n");
+    writeValidationFile(
+      tmpDir,
+      "changed.txt.diff",
+      "--- initial.txt\n+++ changed.txt\n@@ -1,1 +1,1 @@\n-first\n+changed\n",
+    );
+
+    const matcher = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "test",
+      serializer: new TextSerializer(),
+      base: "changed",
+    });
+
+    expect(() => matcher.matchFileSnapshot("value")).toThrowError(
+      /^Delta snapshot 'changed' does not apply to its base 'initial'\./,
+    );
+  });
+});

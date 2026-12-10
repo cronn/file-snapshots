@@ -1,15 +1,24 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
+import {
+  DELTA_FILE_EXTENSION,
+  applyDelta,
+  createDelta,
+  parseDelta,
+} from "../references/delta";
 import type {
   UpdateSnapshotsType,
   ValidationFileMatcherConfig,
   ValidationFileMatcherResult,
 } from "../types/matcher";
+import type { SnapshotInclude } from "../types/reference";
 import type { SnapshotSerializer } from "../types/serializer";
 import {
   addMissingFileMarker,
   readSnapshotFile,
+  removeMissingFileMarker,
+  toSnapshotId,
   writeSnapshotFile,
 } from "../utils/file";
 
@@ -21,12 +30,20 @@ interface MatcherFilePaths {
 export class ValidationFileMatcher<TValue> {
   private readonly updateSnapshots: UpdateSnapshotsType;
   private readonly serializer: SnapshotSerializer<TValue>;
+  private readonly validationDir: string;
+  private readonly id: string;
+  private readonly includeIds: Array<string>;
+  private readonly baseId: string | undefined;
   private readonly filePaths: MatcherFilePaths;
   private validationFile: string | undefined;
 
   public constructor(config: ValidationFileMatcherConfig<TValue>) {
     this.updateSnapshots = config.updateSnapshots ?? "missing";
     this.serializer = config.serializer;
+    this.validationDir = config.validationDir;
+    this.id = toSnapshotId(config.filePath);
+    this.includeIds = this.parseIncludeIds(config.includes ?? []);
+    this.baseId = this.parseBaseId(config.base);
     this.filePaths = this.buildFilePaths(config);
     this.validationFile = this.readValidationFile();
   }
@@ -43,7 +60,7 @@ export class ValidationFileMatcher<TValue> {
   }
 
   public matchFileSnapshot(actual: TValue): ValidationFileMatcherResult {
-    const serializedActual = this.serializer.serialize(actual);
+    const serializedActual = this.serializeActual(actual);
     const expected = this.resolveExpected(serializedActual);
 
     return this.createMatcherResult({
@@ -52,16 +69,43 @@ export class ValidationFileMatcher<TValue> {
     });
   }
 
+  private parseIncludeIds(includes: Array<string>): Array<string> {
+    // excludes the snapshot itself, so includes can be configured as defaults
+    return includes
+      .map(toSnapshotId)
+      .filter((includeId) => includeId !== this.id);
+  }
+
+  private parseBaseId(base: string | undefined): string | undefined {
+    if (base === undefined) {
+      return undefined;
+    }
+
+    const baseId = toSnapshotId(base);
+    if (baseId === this.id) {
+      throw new Error(`Snapshot '${this.id}' cannot be its own base.`);
+    }
+
+    return baseId;
+  }
+
   private buildFilePaths(
     config: ValidationFileMatcherConfig<TValue>,
   ): MatcherFilePaths {
-    const { validationDir, outputDir, filePath, serializer } = config;
-    const filePathWithExtension = `${filePath}.${serializer.fileExtension}`;
+    const { validationDir, outputDir, filePath } = config;
+    const filePathWithExtension = `${filePath}.${this.resolveFileExtension()}`;
 
     return {
       outputFilePath: path.join(outputDir, filePathWithExtension),
       validationFilePath: path.join(validationDir, filePathWithExtension),
     };
+  }
+
+  private resolveFileExtension(): string {
+    const { fileExtension } = this.serializer;
+    return this.baseId === undefined
+      ? fileExtension
+      : `${fileExtension}.${DELTA_FILE_EXTENSION}`;
   }
 
   private readValidationFile(): string | undefined {
@@ -72,6 +116,101 @@ export class ValidationFileMatcher<TValue> {
     }
 
     return readSnapshotFile(validationFilePath);
+  }
+
+  private serializeActual(actual: TValue): string {
+    const serializedActual = this.applyIncludes(
+      this.serializer.serialize(actual),
+    );
+
+    if (this.baseId === undefined) {
+      return serializedActual;
+    }
+
+    return createDelta({
+      baseFileName: this.toFileName(this.baseId),
+      fileName: this.toFileName(this.id),
+      base: this.readReferencedSnapshot(this.baseId),
+      value: serializedActual,
+    });
+  }
+
+  private applyIncludes(serializedValue: string): string {
+    if (
+      this.serializer.applyIncludes === undefined ||
+      this.includeIds.length === 0
+    ) {
+      return serializedValue;
+    }
+
+    const includes: Array<SnapshotInclude> = this.includeIds.map((id) => ({
+      id: this.toFileName(id),
+      value: this.readReferencedSnapshot(id),
+    }));
+    return this.serializer.applyIncludes(serializedValue, includes);
+  }
+
+  /**
+   * Reads the validation file of a referenced snapshot, expanding it if it is stored as delta
+   */
+  private readReferencedSnapshot(
+    id: string,
+    referencingIds: Array<string> = [this.id],
+  ): string {
+    if (referencingIds.includes(id)) {
+      throw new Error(
+        `Cyclic snapshot references: ${[...referencingIds, id].join(" -> ")}`,
+      );
+    }
+
+    const filePath = path.join(this.validationDir, this.toFileName(id));
+    if (fs.existsSync(filePath)) {
+      return removeMissingFileMarker(readSnapshotFile(filePath));
+    }
+
+    const deltaFilePath = `${filePath}.${DELTA_FILE_EXTENSION}`;
+    if (fs.existsSync(deltaFilePath)) {
+      return this.expandDelta(id, deltaFilePath, [...referencingIds, id]);
+    }
+
+    throw new Error(
+      `Missing validation file '${filePath}' of referenced snapshot '${id}'.`,
+    );
+  }
+
+  private expandDelta(
+    id: string,
+    deltaFilePath: string,
+    referencingIds: Array<string>,
+  ): string {
+    const delta = removeMissingFileMarker(readSnapshotFile(deltaFilePath));
+    const { baseFileName, hunks } = parseDelta(delta);
+    const baseId = this.toId(baseFileName, id);
+    const base = this.readReferencedSnapshot(baseId, referencingIds);
+    const value = applyDelta(base, hunks);
+
+    if (value === undefined) {
+      throw new Error(
+        `Delta snapshot '${id}' does not apply to its base '${baseId}'. Update '${deltaFilePath}'.`,
+      );
+    }
+
+    return value;
+  }
+
+  private toFileName(id: string): string {
+    return `${id}.${this.serializer.fileExtension}`;
+  }
+
+  private toId(fileName: string, referencingId: string): string {
+    const fileExtension = `.${this.serializer.fileExtension}`;
+    if (!fileName.endsWith(fileExtension)) {
+      throw new Error(
+        `Base '${fileName}' of delta snapshot '${referencingId}' does not have file extension '${fileExtension}'.`,
+      );
+    }
+
+    return fileName.slice(0, -fileExtension.length);
   }
 
   private createMatcherResult(
@@ -89,9 +228,45 @@ export class ValidationFileMatcher<TValue> {
       message: () =>
         isValidationFileMissing
           ? `Missing validation file '${validationFilePath}'`
-          : `Output file '${outputFilePath}'\ndoes not match validation file '${validationFilePath}'`,
+          : this.buildMismatchMessage(params),
       writeFileSnapshots: () => this.writeFileSnapshots(params),
     };
+  }
+
+  private buildMismatchMessage(
+    params: Pick<ValidationFileMatcherResult, "actual" | "expected">,
+  ): string {
+    const { outputFilePath, validationFilePath } = this.filePaths;
+    const message = `Output file '${outputFilePath}'\ndoes not match validation file '${validationFilePath}'`;
+    const missingIncludeIds = this.findMissingIncludeIds(params);
+
+    if (missingIncludeIds.length === 0) {
+      return message;
+    }
+
+    const formattedIds = missingIncludeIds.map((id) => `'${id}'`).join(", ");
+    return `${message}\n\nIncluded snapshots ${formattedIds} were not found, their content may differ from the included snapshots.`;
+  }
+
+  private findMissingIncludeIds(
+    params: Pick<ValidationFileMatcherResult, "actual" | "expected">,
+  ): Array<string> {
+    if (
+      this.serializer.findIncludes === undefined ||
+      this.baseId !== undefined
+    ) {
+      return [];
+    }
+
+    const actualIncludeIds = new Set(
+      this.serializer.findIncludes(params.actual),
+    );
+    const expectedIncludeIds = new Set(
+      this.serializer.findIncludes(params.expected),
+    );
+    return Array.from(expectedIncludeIds).filter(
+      (id) => !actualIncludeIds.has(id),
+    );
   }
 
   private writeFileSnapshots(
