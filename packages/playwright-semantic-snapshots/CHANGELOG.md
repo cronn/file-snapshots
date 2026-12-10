@@ -1,5 +1,13 @@
 # @cronn/playwright-semantic-snapshots
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [36ecc6c]
+  - @cronn/lib-file-snapshots@1.3.3
+  - @cronn/playwright-file-snapshots@2.4.3
+
 ## 1.0.0
 
 ### Major Changes

@@ -1,6 +1,6 @@
 {
   "name": "@cronn/aria-snapshot",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "description": "JSON-based ARIA snapshots for Playwright",
   "keywords": [
     "accessibility",
