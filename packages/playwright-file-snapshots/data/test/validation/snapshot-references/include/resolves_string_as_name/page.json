@@ -1,0 +1,11 @@
+[
+  {
+    "banner": [
+      "Home",
+      "Cart"
+    ]
+  },
+  {
+    "$include": "snapshot-references/include/resolves_string_as_name/main.json"
+  }
+]

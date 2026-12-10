@@ -1,0 +1,6 @@
+--- snapshot-references/base/resolves_base_created_in_test_across_steps/initial.txt
++++ snapshot-references/base/resolves_base_created_in_test_across_steps/changed/changed.txt
+@@ -1,2 +1,2 @@
+ first
+-second
++changed
