@@ -176,7 +176,7 @@ When a snapshot equals its base, the diff contains no changes:
 ```
 
 - A base can be a delta snapshot itself.
-- When the base changes in the same way as the snapshot, the delta remains unchanged.
+- When the base changes outside of the changed lines and their context lines, the snapshot still matches, even if the lines have shifted. Line numbers in the validation file are updated in update mode.
 - Includes are applied before the delta is created.
 
 ## Test Order
