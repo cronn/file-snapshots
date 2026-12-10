@@ -1,0 +1,9 @@
+--- semantic-snapshot/snapshot-references/base/stores_sorted_table_as_delta_of_initial_table/initial.md
++++ semantic-snapshot/snapshot-references/base/stores_sorted_table_as_delta_of_initial_table/sorted.md
+@@ -1,5 +1,5 @@
+ | Name   | Price |
+ | ------ | ----- |
+-| Pear   | 2     |
+ | Apple  | 1     |
+ | Cherry | 3     |
++| Pear   | 2     |
