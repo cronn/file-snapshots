@@ -80,6 +80,7 @@ describe("parseDelta", () => {
       parseDelta("--- base.md\n+++ value.md\n@@ -1,1 +1,1 @@\n-a\n+b\n"),
     ).toStrictEqual({
       baseFileName: "base.md",
+      fileName: "value.md",
       hunks: "@@ -1,1 +1,1 @@\n-a\n+b\n",
     });
   });
@@ -92,6 +93,12 @@ describe("parseDelta", () => {
 });
 
 describe("applyDelta", () => {
+  test("when lines of base have shifted, applies hunks at shifted position", () => {
+    expect(applyDelta("added\na\nb\n", "@@ -1,2 +1,2 @@\n a\n-b\n+c\n")).toBe(
+      "added\na\nc\n",
+    );
+  });
+
   test("when delta does not apply to base, returns undefined", () => {
     expect(applyDelta("x\n", "@@ -1,1 +1,1 @@\n-a\n+b\n")).toBeUndefined();
   });

@@ -418,6 +418,79 @@ describe("base", () => {
     expect(matcherResult.actual).toBe("--- initial.json\n+++ reset.json\n");
   });
 
+  test("when lines of base have shifted, matches delta with recreated line numbers", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "initial.txt", "added\nfirst\nsecond\n");
+    writeValidationFile(
+      tmpDir,
+      "changed.txt.diff",
+      "--- initial.txt\n+++ changed.txt\n@@ -1,2 +1,2 @@\n first\n-second\n+changed\n",
+    );
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "changed",
+      serializer: new TextSerializer(),
+      base: "initial",
+    }).matchFileSnapshot("added\nfirst\nchanged");
+
+    expect(matcherResult.actual).toBe(
+      "--- initial.txt\n+++ changed.txt\n@@ -1,3 +1,3 @@\n added\n first\n-second\n+changed\n",
+    );
+    expect(matcherResult.expected).toBe(matcherResult.actual);
+  });
+
+  test("when context lines of base have changed, does not match delta", async (context) => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "initial.txt", "other\nsecond\n");
+    writeValidationFile(
+      tmpDir,
+      "changed.txt.diff",
+      "--- initial.txt\n+++ changed.txt\n@@ -1,2 +1,2 @@\n first\n-second\n+changed\n",
+    );
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "changed",
+      serializer: new TextSerializer(),
+      base: "initial",
+    }).matchFileSnapshot("other\nchanged");
+
+    await snapshotMatcherResult(context, matcherResult, tmpDir);
+  });
+
+  test("when delta refers to other base, does not recreate delta", () => {
+    const tmpDir = createTmpDir();
+    const delta = "--- other.txt\n+++ changed.txt\n";
+    writeValidationFile(tmpDir, "initial.txt", "value\n");
+    writeValidationFile(tmpDir, "changed.txt.diff", delta);
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "changed",
+      serializer: new TextSerializer(),
+      base: "initial",
+    }).matchFileSnapshot("value");
+
+    expect(matcherResult.expected).toBe(delta);
+  });
+
+  test("when delta has missing file marker, does not recreate delta", () => {
+    const tmpDir = createTmpDir();
+    const delta = addMissingFileMarker("--- initial.txt\n+++ changed.txt\n");
+    writeValidationFile(tmpDir, "initial.txt", "value\n");
+    writeValidationFile(tmpDir, "changed.txt.diff", delta);
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "changed",
+      serializer: new TextSerializer(),
+      base: "initial",
+    }).matchFileSnapshot("value");
+
+    expect(matcherResult.expected).toBe(delta);
+  });
+
   test("when base is snapshot itself, throws error", () => {
     expect(
       () =>

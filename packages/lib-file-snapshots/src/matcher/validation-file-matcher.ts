@@ -60,8 +60,12 @@ export class ValidationFileMatcher<TValue> {
   }
 
   public matchFileSnapshot(actual: TValue): ValidationFileMatcherResult {
-    const serializedActual = this.serializeActual(actual);
-    const expected = this.resolveExpected(serializedActual);
+    const base =
+      this.baseId === undefined
+        ? undefined
+        : this.readReferencedSnapshot(this.baseId);
+    const serializedActual = this.serializeActual(actual, base);
+    const expected = this.resolveExpected(serializedActual, base);
 
     return this.createMatcherResult({
       actual: serializedActual,
@@ -118,21 +122,55 @@ export class ValidationFileMatcher<TValue> {
     return readSnapshotFile(validationFilePath);
   }
 
-  private serializeActual(actual: TValue): string {
+  private serializeActual(actual: TValue, base: string | undefined): string {
     const serializedActual = this.applyIncludes(
       this.serializer.serialize(actual),
     );
 
-    if (this.baseId === undefined) {
+    if (base === undefined) {
       return serializedActual;
     }
 
+    return this.createDelta(base, serializedActual);
+  }
+
+  private createDelta(base: string, value: string): string {
     return createDelta({
-      baseFileName: this.toFileName(this.baseId),
+      baseFileName: this.toFileName(this.baseId!),
       fileName: this.toFileName(this.id),
-      base: this.readReferencedSnapshot(this.baseId),
-      value: serializedActual,
+      base,
+      value,
     });
+  }
+
+  /**
+   * Recreates the delta of the validation file against the current base, so that line numbers and context lines
+   * of hunks follow changes of the base which do not affect the changed lines.
+   *
+   * @return {string | undefined} The recreated delta, or `undefined` if the validation file does not apply to the base
+   */
+  private reanchorDelta(delta: string, base: string): string | undefined {
+    if (removeMissingFileMarker(delta) !== delta) {
+      return undefined;
+    }
+
+    let parsedDelta: ReturnType<typeof parseDelta>;
+    try {
+      parsedDelta = parseDelta(delta);
+    } catch {
+      return undefined;
+    }
+
+    const { baseFileName, fileName, hunks } = parsedDelta;
+    if (
+      baseFileName !== this.toFileName(this.baseId!) ||
+      fileName !== this.toFileName(this.id)
+    ) {
+      return undefined;
+    }
+
+    const value = applyDelta(base, hunks);
+    return value === undefined ? undefined : this.createDelta(base, value);
   }
 
   private applyIncludes(serializedValue: string): string {
@@ -286,11 +324,15 @@ export class ValidationFileMatcher<TValue> {
     }
   }
 
-  private resolveExpected(actual: string): string {
+  private resolveExpected(actual: string, base: string | undefined): string {
     if (this.validationFile === undefined) {
       return addMissingFileMarker(actual);
     }
 
-    return this.validationFile;
+    if (base === undefined) {
+      return this.validationFile;
+    }
+
+    return this.reanchorDelta(this.validationFile, base) ?? this.validationFile;
   }
 }

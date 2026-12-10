@@ -36,23 +36,26 @@ export function createDelta(params: CreateDeltaParams): string {
 
 interface ParsedDelta {
   baseFileName: string;
+  fileName: string;
   hunks: string;
 }
 
 export function parseDelta(delta: string): ParsedDelta {
   const match = DELTA_HEADER_REGEXP.exec(delta);
-  if (match?.groups?.base === undefined) {
+  const { base, self } = match?.groups ?? {};
+  if (match === null || base === undefined || self === undefined) {
     throw new Error("Invalid delta snapshot: missing file headers.");
   }
 
   return {
-    baseFileName: match.groups.base,
+    baseFileName: base,
+    fileName: self,
     hunks: delta.slice(match[0].length),
   };
 }
 
 /**
- * Applies the hunks of a delta to its base
+ * Applies the hunks of a delta to its base. Hunks are also applied when the lines of the base have shifted.
  *
  * @return {string | undefined} The patched value, or `undefined` if the delta does not apply to `base`
  */
