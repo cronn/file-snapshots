@@ -62,7 +62,7 @@ test("adds item", async ({ page }) => {
 
 An ID created outside of tests is resolved in the test file of the matcher using it. To share a snapshot across test files, use the option `global`. A string reference is resolved like the `name` option at the position of the referencing matcher.
 
-Segments of the name separated by `/` are stored as directories.
+Segments of the name separated by `/` are stored as directories. `/` is the separator on every operating system, so IDs are the same on Windows, Linux and macOS. `\` is not a separator and is removed like other characters not allowed in file names.
 
 A snapshot ID consists of the matcher options `name` and `resolveFilePath`, so it is passed as matcher options to define a snapshot. To set further options, spread the snapshot ID into the matcher options:
 
