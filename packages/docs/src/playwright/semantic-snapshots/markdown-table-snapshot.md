@@ -156,6 +156,21 @@ test("sorted table", async ({ page }) => {
 | Bob    | 88    |
 ```
 
+## Snapshot References
+
+Tables which change after an interaction, e.g. by sorting, can be stored as the difference to their initial state. See [Snapshot References](/general/snapshot-references#base).
+
+```ts
+const INITIAL = snapshotId("initial");
+
+await expect(table).toMatchMarkdownTableSnapshotFile(INITIAL);
+await page.getByRole("button", { name: "Name" }).click();
+await expect(table).toMatchMarkdownTableSnapshotFile({
+  name: "sorted",
+  base: INITIAL,
+});
+```
+
 ## Snapshot Function
 
 The `markdownTableSnapshot` function provides more flexibility than the `toMatchMarkdownTableSnapshotFile` matcher, because it returns the snapshot result as a Markdown string instead of directly writing it to a file. This makes it suitable for composing custom assertions:

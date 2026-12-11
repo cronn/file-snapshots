@@ -14,6 +14,7 @@ import type {
 import {
   ValidationFileMatcher,
   resolveNameAsFile,
+  resolveSnapshotReference,
 } from "@cronn/lib-file-snapshots";
 
 import { ensureAbsolutePath } from "../utils/file";
@@ -58,25 +59,34 @@ export async function matchValidationFile<TValue>(
     outputDir = "data/test/output",
     resolveFilePath: configuredFilePathResolver,
     updateDelay: configuredUpdateDelay,
+    includes: configuredIncludes = [],
   } = config;
   const {
     name,
     resolveFilePath: localFilePathResolver,
     updateDelay: localUpdateDelay,
+    includes = configuredIncludes,
+    base,
   } = options;
   const resolveFilePath: FilePathResolver =
     localFilePathResolver ?? configuredFilePathResolver ?? resolveNameAsFile;
 
   return test.step(MATCHER_STEP_TITLE, async (stepTestInfo) => {
     const { rootDir, updateSnapshots } = await parseTestInfo(test.info());
-    const { testPath, titlePath } = parseTestStepInfo(stepTestInfo);
-    const filePath = resolveFilePath({ testPath, titlePath, name });
+    const resolverParams = parseTestStepInfo(stepTestInfo);
     const matcher = new ValidationFileMatcher({
       validationDir: ensureAbsolutePath(validationDir, rootDir),
       outputDir: ensureAbsolutePath(outputDir, rootDir),
-      filePath,
+      filePath: resolveFilePath({ ...resolverParams, name }),
       serializer,
       updateSnapshots,
+      includes: includes.map((reference) =>
+        resolveSnapshotReference(reference, resolverParams, resolveFilePath),
+      ),
+      base:
+        base === undefined
+          ? undefined
+          : resolveSnapshotReference(base, resolverParams, resolveFilePath),
     });
 
     const testTimeout = options.timeout ?? timeout;
@@ -134,6 +144,7 @@ function buildMatcherReturnType(
   params: BuildMatcherReturnTypeParams,
 ): MatcherReturnType {
   const { matcherName, pass, matcherResult, utils } = params;
+  const { expanded } = matcherResult;
 
   return {
     name: matcherName,
@@ -143,15 +154,15 @@ function buildMatcherReturnType(
         utils.matcherHint(matcherName, "actual", ""),
         matcherResult.message(),
         utils.printDiffOrStringify(
-          matcherResult.expected,
-          matcherResult.actual,
+          expanded.expected,
+          expanded.actual,
           "Validation file",
           "Output file",
           false,
         ),
       ]),
-    expected: matcherResult.expected,
-    actual: matcherResult.actual,
+    expected: expanded.expected,
+    actual: expanded.actual,
   };
 }
 

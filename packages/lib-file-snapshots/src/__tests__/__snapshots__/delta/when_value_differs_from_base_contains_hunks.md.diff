@@ -1,0 +1,10 @@
+--- tests/feature/initial.md
++++ tests/feature/sorted.md
+@@ -1,5 +1,5 @@
+-| Name   | Price |
++| Name ⯅ | Price |
+ | ------ | ----- |
+-| Pear   | 2     |
+ | Apple  | 1     |
+ | Cherry | 3     |
++| Pear   | 2     |

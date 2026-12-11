@@ -1,0 +1,26 @@
+{
+  "banner": [
+    {
+      "link": "Shop",
+      "url": "/"
+    },
+    {
+      "navigation": {
+        "list": [
+          {
+            "listitem": {
+              "link": "Products",
+              "url": "/products"
+            }
+          },
+          {
+            "listitem": {
+              "link": "Cart (0)",
+              "url": "/cart"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

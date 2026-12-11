@@ -197,6 +197,17 @@ test("applies default transformer to descendants", async ({ page }) => {
 > [!NOTE]
 > The `transform` function passed to a role-based transformer delegates to the default transformer as well. A custom `defaultTransformer` therefore also changes the serialization of children delegated by role-based transformers.
 
+## Snapshot References
+
+Recurring parts of pages, like header and footer, can be maintained as separate snapshots and replaced with placeholders in page snapshots. Snapshots can also be stored as the difference to another snapshot. See [Snapshot References](/general/snapshot-references).
+
+```ts
+const HEADER = snapshotId("layout/header", { global: true });
+
+await expect(page.getByRole("banner")).toMatchSemanticSnapshotFile(HEADER);
+await expect(page).toMatchSemanticSnapshotFile({ includes: [HEADER] });
+```
+
 ## Snapshot Function
 
 The `semanticSnapshot` function provides more flexibility than the `toMatchSemanticSnapshotFile` matcher, because it returns the snapshot result as a JavaScript object instead of directly writing it to a file. This makes it suitable for composing custom assertions:

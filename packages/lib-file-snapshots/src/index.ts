@@ -25,18 +25,32 @@ export {
   resolveNameAsFileSuffix,
 } from "./matcher/file-path-resolver";
 
+export {
+  GLOBAL_SNAPSHOT_DIR,
+  createSnapshotId,
+  resolveSnapshotReference,
+  type SnapshotIdContext,
+  type SnapshotIdOptions,
+} from "./references/snapshot-id";
+
 export { stringNormalizer } from "./normalizers/string-normalizer";
 export { maskPattern } from "./normalizers/mask-pattern";
 export { maskString } from "./normalizers/mask-string";
 
 export type {
   ValidationFileMatcherResult,
+  ExpandedMatcherValues,
   FilePathResolver,
   FilePathResolverParams,
   UpdateSnapshotsType,
 } from "./types/matcher";
 export type { Normalizer, NormalizerWithContext } from "./types/normalizer";
 export type { SnapshotSerializer } from "./types/serializer";
+export type {
+  SnapshotId,
+  SnapshotInclude,
+  SnapshotReference,
+} from "./types/reference";
 
 export { normalizeFileName } from "./utils/file";
 export {
