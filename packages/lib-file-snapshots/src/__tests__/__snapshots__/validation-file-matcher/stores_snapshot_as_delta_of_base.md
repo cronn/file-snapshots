@@ -25,6 +25,21 @@
 
 ```
 
+# expanded actual
+```
+first
+changed
+
+```
+
+# expanded expected
+```
+===== missing file =====
+first
+changed
+
+```
+
 # output file
 [TMP_DIR]/output/src/tests/feature/changed.txt.diff
 ```

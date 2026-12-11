@@ -144,6 +144,7 @@ function buildMatcherReturnType(
   params: BuildMatcherReturnTypeParams,
 ): MatcherReturnType {
   const { matcherName, pass, matcherResult, utils } = params;
+  const { expanded } = matcherResult;
 
   return {
     name: matcherName,
@@ -153,15 +154,15 @@ function buildMatcherReturnType(
         utils.matcherHint(matcherName, "actual", ""),
         matcherResult.message(),
         utils.printDiffOrStringify(
-          matcherResult.expected,
-          matcherResult.actual,
+          expanded.expected,
+          expanded.actual,
           "Validation file",
           "Output file",
           false,
         ),
       ]),
-    expected: matcherResult.expected,
-    actual: matcherResult.actual,
+    expected: expanded.expected,
+    actual: expanded.actual,
   };
 }
 

@@ -25,6 +25,26 @@ Included snapshots 'header.json' were not found, their content may differ from t
 
 ```
 
+# expanded actual
+```
+[
+  {
+    "banner": "Changed header"
+  }
+]
+
+```
+
+# expanded expected
+```
+[
+  {
+    "banner": "Header"
+  }
+]
+
+```
+
 # output file
 [TMP_DIR]/output/test.json
 > File does not exist.

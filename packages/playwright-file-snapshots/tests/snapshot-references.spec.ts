@@ -1,4 +1,5 @@
 import { test } from "@playwright/test";
+import { stripVTControlCharacters } from "node:util";
 
 import { defineFileSnapshotMatchers, snapshotId } from "../src";
 
@@ -9,6 +10,18 @@ const FOOTER = snapshotId("layout/footer", { global: true });
 
 const header = { banner: ["Home", "Cart"] };
 const footer = { contentinfo: "Imprint" };
+
+async function readFailureMessage(
+  assertion: () => Promise<void>,
+): Promise<string> {
+  try {
+    await assertion();
+  } catch (error) {
+    return stripVTControlCharacters((error as Error).message);
+  }
+
+  throw new Error("Expected assertion to fail.");
+}
 
 test.describe("include", () => {
   test("defines global snapshots", async () => {
@@ -38,6 +51,20 @@ test.describe("include", () => {
     await expectWithIncludes([header, footer]).toMatchJsonFile({
       includes: [FOOTER],
     });
+  });
+
+  test("when snapshot does not match, shows included snapshots in diff", async () => {
+    await expect([header]).toMatchJsonFile({ includes: [HEADER] });
+
+    const message = await readFailureMessage(() =>
+      expect([{ banner: ["Home", "Cart (1)"] }]).toMatchJsonFile({
+        includes: [HEADER],
+      }),
+    );
+
+    expect(message).toMatch(/^-\s+"Cart"$/m);
+    expect(message).toMatch(/^\+\s+"Cart \(1\)"$/m);
+    expect(message).not.toContain('"$include"');
   });
 
   test("resolves string as name", async () => {

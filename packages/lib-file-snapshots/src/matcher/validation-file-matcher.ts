@@ -8,6 +8,7 @@ import {
   parseDelta,
 } from "../references/delta";
 import type {
+  ExpandedMatcherValues,
   UpdateSnapshotsType,
   ValidationFileMatcherConfig,
   ValidationFileMatcherResult,
@@ -21,6 +22,14 @@ import {
   toSnapshotId,
   writeSnapshotFile,
 } from "../utils/file";
+
+type MatcherValues = Pick<ValidationFileMatcherResult, "actual" | "expected">;
+
+interface MatchContext {
+  serializedActual: string;
+  includes: Array<SnapshotInclude>;
+  base: string | undefined;
+}
 
 interface MatcherFilePaths {
   outputFilePath: string;
@@ -60,17 +69,21 @@ export class ValidationFileMatcher<TValue> {
   }
 
   public matchFileSnapshot(actual: TValue): ValidationFileMatcherResult {
-    const base =
-      this.baseId === undefined
-        ? undefined
-        : this.readReferencedSnapshot(this.baseId);
-    const serializedActual = this.serializeActual(actual, base);
-    const expected = this.resolveExpected(serializedActual, base);
+    const context: MatchContext = {
+      serializedActual: this.serializer.serialize(actual),
+      includes: this.readIncludes(),
+      base:
+        this.baseId === undefined
+          ? undefined
+          : this.readReferencedSnapshot(this.baseId),
+    };
+    const compactActual = this.compactActual(context);
+    const expected = this.resolveExpected(compactActual, context.base);
 
-    return this.createMatcherResult({
-      actual: serializedActual,
-      expected,
-    });
+    return this.createMatcherResult(
+      { actual: compactActual, expected },
+      context,
+    );
   }
 
   private parseIncludeIds(includes: Array<string>): Array<string> {
@@ -122,16 +135,20 @@ export class ValidationFileMatcher<TValue> {
     return readSnapshotFile(validationFilePath);
   }
 
-  private serializeActual(actual: TValue, base: string | undefined): string {
-    const serializedActual = this.applyIncludes(
-      this.serializer.serialize(actual),
-    );
+  /**
+   * Replaces included snapshots with placeholders and creates the delta against the base
+   */
+  private compactActual(context: MatchContext): string {
+    const { serializedActual, includes, base } = context;
+    const actualWithPlaceholders =
+      this.serializer.applyIncludes?.(serializedActual, includes) ??
+      serializedActual;
 
     if (base === undefined) {
-      return serializedActual;
+      return actualWithPlaceholders;
     }
 
-    return this.createDelta(base, serializedActual);
+    return this.createDelta(base, actualWithPlaceholders);
   }
 
   private createDelta(base: string, value: string): string {
@@ -173,19 +190,72 @@ export class ValidationFileMatcher<TValue> {
     return value === undefined ? undefined : this.createDelta(base, value);
   }
 
-  private applyIncludes(serializedValue: string): string {
-    if (
-      this.serializer.applyIncludes === undefined ||
-      this.includeIds.length === 0
-    ) {
-      return serializedValue;
+  private readIncludes(): Array<SnapshotInclude> {
+    if (this.serializer.applyIncludes === undefined) {
+      return [];
     }
 
-    const includes: Array<SnapshotInclude> = this.includeIds.map((id) => ({
+    return this.includeIds.map((id) => ({
       id: this.toFileName(id),
       value: this.readReferencedSnapshot(id),
     }));
-    return this.serializer.applyIncludes(serializedValue, includes);
+  }
+
+  /**
+   * Expands snapshot references of the expected value, so that differences to the actual value are shown
+   * without placeholders and deltas
+   */
+  private expandValues(
+    values: MatcherValues,
+    context: MatchContext,
+  ): ExpandedMatcherValues {
+    const { serializedActual, includes, base } = context;
+    const expandedExpected = this.expandExpected(
+      values.expected,
+      includes,
+      base,
+    );
+
+    if (expandedExpected === undefined) {
+      return values;
+    }
+
+    return { actual: serializedActual, expected: expandedExpected };
+  }
+
+  private expandExpected(
+    expected: string,
+    includes: Array<SnapshotInclude>,
+    base: string | undefined,
+  ): string | undefined {
+    const expectedWithoutMarker = removeMissingFileMarker(expected);
+    const isMarked = expectedWithoutMarker !== expected;
+    let expandedExpected = expectedWithoutMarker;
+
+    if (base !== undefined) {
+      let hunks: string;
+      try {
+        hunks = parseDelta(expectedWithoutMarker).hunks;
+      } catch {
+        return undefined;
+      }
+
+      const value = applyDelta(base, hunks);
+      if (value === undefined) {
+        return undefined;
+      }
+
+      expandedExpected = value;
+    }
+
+    if (this.serializer.expandIncludes !== undefined) {
+      expandedExpected = this.serializer.expandIncludes(
+        expandedExpected,
+        includes,
+      );
+    }
+
+    return isMarked ? addMissingFileMarker(expandedExpected) : expandedExpected;
   }
 
   /**
@@ -252,28 +322,35 @@ export class ValidationFileMatcher<TValue> {
   }
 
   private createMatcherResult(
-    params: Pick<ValidationFileMatcherResult, "actual" | "expected">,
+    values: MatcherValues,
+    context: MatchContext,
   ): ValidationFileMatcherResult {
-    const { actual, expected } = params;
+    const { actual, expected } = values;
     const { outputFilePath, validationFilePath } = this.filePaths;
     const isValidationFileMissing = this.isValidationFileMissing;
+    const expandValues = (): ExpandedMatcherValues =>
+      this.expandValues(values, context);
+    let expanded: ExpandedMatcherValues | undefined;
 
     return {
       actual,
       expected,
+      // expanded lazily, since values are only displayed if they differ
+      get expanded() {
+        expanded ??= expandValues();
+        return expanded;
+      },
       outputFilePath,
       validationFilePath,
       message: () =>
         isValidationFileMissing
           ? `Missing validation file '${validationFilePath}'`
-          : this.buildMismatchMessage(params),
-      writeFileSnapshots: () => this.writeFileSnapshots(params),
+          : this.buildMismatchMessage(values),
+      writeFileSnapshots: () => this.writeFileSnapshots(values),
     };
   }
 
-  private buildMismatchMessage(
-    params: Pick<ValidationFileMatcherResult, "actual" | "expected">,
-  ): string {
+  private buildMismatchMessage(params: MatcherValues): string {
     const { outputFilePath, validationFilePath } = this.filePaths;
     const message = `Output file '${outputFilePath}'\ndoes not match validation file '${validationFilePath}'`;
     const missingIncludeIds = this.findMissingIncludeIds(params);
@@ -286,9 +363,7 @@ export class ValidationFileMatcher<TValue> {
     return `${message}\n\nIncluded snapshots ${formattedIds} were not found, their content may differ from the included snapshots.`;
   }
 
-  private findMissingIncludeIds(
-    params: Pick<ValidationFileMatcherResult, "actual" | "expected">,
-  ): Array<string> {
+  private findMissingIncludeIds(params: MatcherValues): Array<string> {
     if (
       this.serializer.findIncludes === undefined ||
       this.baseId !== undefined
@@ -307,9 +382,7 @@ export class ValidationFileMatcher<TValue> {
     );
   }
 
-  private writeFileSnapshots(
-    matcherResult: Pick<ValidationFileMatcherResult, "actual" | "expected">,
-  ): void {
+  private writeFileSnapshots(matcherResult: MatcherValues): void {
     const { actual, expected } = matcherResult;
     const { outputFilePath, validationFilePath } = this.filePaths;
 

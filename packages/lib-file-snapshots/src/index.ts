@@ -39,6 +39,7 @@ export { maskString } from "./normalizers/mask-string";
 
 export type {
   ValidationFileMatcherResult,
+  ExpandedMatcherValues,
   FilePathResolver,
   FilePathResolverParams,
   UpdateSnapshotsType,

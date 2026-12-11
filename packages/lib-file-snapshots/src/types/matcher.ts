@@ -52,10 +52,24 @@ export type UpdateSnapshotsType = "all" | "missing" | "none";
 export interface ValidationFileMatcherResult {
   actual: string;
   expected: string;
+
+  /**
+   * Actual and expected value with snapshot references expanded, for displaying differences
+   *
+   * Placeholders of included snapshots are replaced with their values, delta snapshots are applied to their base.
+   * Equals `actual` and `expected` if the snapshot has no references.
+   */
+  expanded: ExpandedMatcherValues;
+
   outputFilePath: string;
   validationFilePath: string;
   message: () => string;
   writeFileSnapshots: () => void;
+}
+
+export interface ExpandedMatcherValues {
+  actual: string;
+  expected: string;
 }
 
 export type FilePathResolver = (params: FilePathResolverParams) => string;

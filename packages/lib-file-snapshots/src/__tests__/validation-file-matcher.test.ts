@@ -5,6 +5,7 @@ import { ValidationFileMatcher } from "../matcher/validation-file-matcher";
 import { JsonSerializer } from "../serializers/json-serializer";
 import { TextSerializer } from "../serializers/text-serializer";
 import type {
+  ExpandedMatcherValues,
   UpdateSnapshotsType,
   ValidationFileMatcherConfig,
   ValidationFileMatcherResult,
@@ -28,8 +29,14 @@ async function snapshotMatcherResult(
   matcherResult: ValidationFileMatcherResult,
   tmpDir?: string,
 ): Promise<void> {
-  const { actual, expected, outputFilePath, validationFilePath, message } =
-    matcherResult;
+  const {
+    actual,
+    expected,
+    expanded,
+    outputFilePath,
+    validationFilePath,
+    message,
+  } = matcherResult;
   const { testFileName, testName } = resolveTestContext(context);
   const normalizedTestName = normalizeFileName(testName);
   const normalizedMessage = normalizePath(message(), tmpDir);
@@ -48,7 +55,7 @@ ${codeBlock(actual)}
 
 # expected
 ${codeBlock(expected)}
-
+${expandedBlock(matcherResult, expanded)}
 # output file
 ${normalizedOutputFilePath}
 ${optionalFileBlock(outputFilePath)}
@@ -65,6 +72,26 @@ ${optionalFileBlock(validationFilePath)}
     `${normalizedTestName}.md`,
   );
   await expect(aggregatedSnapshot).toMatchFileSnapshot(snapshotFilePath);
+}
+
+function expandedBlock(
+  values: Pick<ValidationFileMatcherResult, "actual" | "expected">,
+  expanded: ExpandedMatcherValues,
+): string {
+  if (
+    expanded.actual === values.actual &&
+    expanded.expected === values.expected
+  ) {
+    return "";
+  }
+
+  return `
+# expanded actual
+${codeBlock(expanded.actual)}
+
+# expanded expected
+${codeBlock(expanded.expected)}
+`;
 }
 
 function codeBlock(value: string): string {
@@ -222,6 +249,19 @@ test.for(["missing", "none"] as const)(
   },
 );
 
+test("when snapshot has no references, expanded values equal actual and expected values", () => {
+  const matcherResult = new ValidationFileMatcher({
+    ...temporarySnapshotDirs(createTmpDir()),
+    filePath: "test",
+    serializer: new JsonSerializer(),
+  }).matchFileSnapshot({ value: "actual" });
+
+  expect(matcherResult.expanded).toStrictEqual({
+    actual: matcherResult.actual,
+    expected: matcherResult.expected,
+  });
+});
+
 function writeValidationFile(
   tmpDir: string,
   fileName: string,
@@ -328,6 +368,47 @@ describe("include", () => {
     }).matchFileSnapshot([{ banner: "Changed header" }]);
 
     await snapshotMatcherResult(context, matcherResult, tmpDir);
+  });
+  test("expands placeholders of other included snapshots in expanded expected value", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "header.json", '{"banner":"Header"}');
+    writeValidationFile(
+      tmpDir,
+      "test.json",
+      new JsonSerializer().serialize([
+        { $include: "header.json" },
+        { $include: "other.json" },
+      ]),
+    );
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "test",
+      serializer: new JsonSerializer(),
+      includes: ["header"],
+    }).matchFileSnapshot([HEADER]);
+
+    expect(JSON.parse(matcherResult.expanded.expected)).toStrictEqual([
+      HEADER,
+      { $include: "other.json" },
+    ]);
+    expect(JSON.parse(matcherResult.expanded.actual)).toStrictEqual([HEADER]);
+  });
+
+  test("when validation file is missing, expands placeholders of expected value with marker", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "header.json", '{"banner":"Header"}');
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "test",
+      serializer: new JsonSerializer(),
+      includes: ["header"],
+    }).matchFileSnapshot([HEADER]);
+
+    expect(matcherResult.expanded.expected).toBe(
+      addMissingFileMarker(matcherResult.expanded.actual),
+    );
   });
 });
 
@@ -489,6 +570,75 @@ describe("base", () => {
     }).matchFileSnapshot("value");
 
     expect(matcherResult.expected).toBe(delta);
+  });
+
+  test("when delta differs, expands delta of expected value", async (context) => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "initial.txt", "first\nsecond\n");
+    writeValidationFile(
+      tmpDir,
+      "changed.txt.diff",
+      "--- initial.txt\n+++ changed.txt\n@@ -1,2 +1,2 @@\n first\n-second\n+changed\n",
+    );
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "changed",
+      serializer: new TextSerializer(),
+      base: "initial",
+    }).matchFileSnapshot("first\nother");
+
+    await snapshotMatcherResult(context, matcherResult, tmpDir);
+  });
+
+  test("expands delta and placeholders of expected value", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "header.json", '{"banner":"Header"}');
+    writeValidationFile(
+      tmpDir,
+      "initial.json",
+      new JsonSerializer().serialize([{ $include: "header.json" }]),
+    );
+    writeValidationFile(
+      tmpDir,
+      "reset.json.diff",
+      "--- initial.json\n+++ reset.json\n",
+    );
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "reset",
+      serializer: new JsonSerializer(),
+      includes: ["header"],
+      base: "initial",
+    }).matchFileSnapshot([{ banner: "Changed header" }]);
+
+    expect(JSON.parse(matcherResult.expanded.expected)).toStrictEqual([HEADER]);
+    expect(JSON.parse(matcherResult.expanded.actual)).toStrictEqual([
+      { banner: "Changed header" },
+    ]);
+  });
+
+  test("when delta of expected value does not apply, does not expand values", () => {
+    const tmpDir = createTmpDir();
+    writeValidationFile(tmpDir, "initial.txt", "other\nsecond\n");
+    writeValidationFile(
+      tmpDir,
+      "changed.txt.diff",
+      "--- initial.txt\n+++ changed.txt\n@@ -1,2 +1,2 @@\n first\n-second\n+changed\n",
+    );
+
+    const matcherResult = new ValidationFileMatcher({
+      ...temporarySnapshotDirs(tmpDir),
+      filePath: "changed",
+      serializer: new TextSerializer(),
+      base: "initial",
+    }).matchFileSnapshot("other\nchanged");
+
+    expect(matcherResult.expanded).toStrictEqual({
+      actual: matcherResult.actual,
+      expected: matcherResult.expected,
+    });
   });
 
   test("when base is snapshot itself, throws error", () => {

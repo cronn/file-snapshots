@@ -1,5 +1,5 @@
 import path from "node:path";
-import { type TestContext, expect, test } from "vitest";
+import { type TestContext, describe, expect, test } from "vitest";
 
 import { JsonSerializer } from "../serializers/json-serializer";
 import type { SnapshotInclude } from "../types/reference";
@@ -135,4 +135,39 @@ test("finds placeholders of included snapshots", () => {
 
 test("when value is not valid JSON, finds no placeholders", () => {
   expect(serializer.findIncludes("--- base.json")).toStrictEqual([]);
+});
+
+describe("expandIncludes", () => {
+  test("replaces placeholders of included snapshots with their values", () => {
+    const value = serializer.serialize([{ $include: "header" }, MAIN]);
+
+    expect(serializer.expandIncludes(value, [include("header", HEADER)])).toBe(
+      serializer.serialize([HEADER, MAIN]),
+    );
+  });
+
+  test("preserves placeholders of other snapshots", () => {
+    const value = serializer.serialize([
+      { $include: "header" },
+      { $include: "footer" },
+    ]);
+
+    expect(serializer.expandIncludes(value, [include("header", HEADER)])).toBe(
+      serializer.serialize([HEADER, { $include: "footer" }]),
+    );
+  });
+
+  test("when value contains no placeholders of included snapshots, returns value unchanged", () => {
+    const value = '[{"$include":"footer"}]';
+
+    expect(serializer.expandIncludes(value, [include("header", HEADER)])).toBe(
+      value,
+    );
+  });
+
+  test("when value is not valid JSON, returns value unchanged", () => {
+    expect(
+      serializer.expandIncludes("--- base.json", [include("header", HEADER)]),
+    ).toBe("--- base.json");
+  });
 });

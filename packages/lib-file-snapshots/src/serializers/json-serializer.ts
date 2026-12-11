@@ -1,4 +1,5 @@
 import {
+  expandJsonIncludes,
   findJsonIncludes,
   replaceJsonIncludes,
 } from "../references/json-includes";
@@ -87,6 +88,29 @@ export class JsonSerializer implements SnapshotSerializer<unknown> {
 
     const replacedValue = replaceJsonIncludes(JSON.parse(value), includes);
     return this.stringify(replacedValue);
+  }
+
+  public expandIncludes(
+    value: string,
+    includes: Array<SnapshotInclude>,
+  ): string {
+    if (includes.length === 0) {
+      return value;
+    }
+
+    let parsedValue: unknown;
+    try {
+      parsedValue = JSON.parse(value);
+    } catch {
+      return value;
+    }
+
+    const includeIds = new Set(includes.map((include) => include.id));
+    if (!findJsonIncludes(parsedValue).some((id) => includeIds.has(id))) {
+      return value;
+    }
+
+    return this.stringify(expandJsonIncludes(parsedValue, includes));
   }
 
   public findIncludes(value: string): Array<string> {

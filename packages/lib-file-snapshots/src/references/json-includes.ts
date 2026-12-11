@@ -25,16 +25,7 @@ export function replaceJsonIncludes(
 }
 
 function parseInclude(include: SnapshotInclude): ParsedInclude | undefined {
-  let includedValue: unknown;
-
-  try {
-    includedValue = JSON.parse(include.value);
-  } catch {
-    throw new Error(
-      `Included snapshot '${include.id}' does not contain valid JSON.`,
-    );
-  }
-
+  const includedValue = parseIncludedValue(include);
   if (isEmptyContainer(includedValue)) {
     return undefined;
   }
@@ -43,6 +34,16 @@ function parseInclude(include: SnapshotInclude): ParsedInclude | undefined {
     id: include.id,
     comparisonKey: JSON.stringify(includedValue),
   };
+}
+
+function parseIncludedValue(include: SnapshotInclude): unknown {
+  try {
+    return JSON.parse(include.value);
+  } catch {
+    throw new Error(
+      `Included snapshot '${include.id}' does not contain valid JSON.`,
+    );
+  }
 }
 
 function isEmptyContainer(value: unknown): boolean {
@@ -106,18 +107,69 @@ function createPlaceholder(id: string): Record<string, string> {
  * Finds the IDs of all placeholders of included snapshots
  */
 export function findJsonIncludes(value: unknown): Array<string> {
+  const placeholderId = parsePlaceholderId(value);
+  if (placeholderId !== undefined) {
+    return [placeholderId];
+  }
+
   if (isArray(value)) {
     return value.flatMap(findJsonIncludes);
   }
 
-  if (!isPlainObject(value)) {
-    return [];
+  if (isPlainObject(value)) {
+    return Object.values(value).flatMap(findJsonIncludes);
+  }
+
+  return [];
+}
+
+/**
+ * Replaces every placeholder of an included snapshot with the value of the included snapshot.
+ * Placeholders of other snapshots are preserved.
+ */
+export function expandJsonIncludes(
+  value: unknown,
+  includes: Array<SnapshotInclude>,
+): unknown {
+  const includedValues = new Map(
+    includes.map((include) => [include.id, parseIncludedValue(include)]),
+  );
+  return expandPlaceholders(value, includedValues);
+}
+
+function expandPlaceholders(
+  value: unknown,
+  includedValues: Map<string, unknown>,
+): unknown {
+  const placeholderId = parsePlaceholderId(value);
+  if (placeholderId !== undefined) {
+    return includedValues.has(placeholderId)
+      ? includedValues.get(placeholderId)
+      : value;
+  }
+
+  if (isArray(value)) {
+    return value.map((item) => expandPlaceholders(item, includedValues));
+  }
+
+  if (isPlainObject(value)) {
+    const expandedObject = createRecord();
+
+    for (const [key, propertyValue] of Object.entries(value)) {
+      expandedObject[key] = expandPlaceholders(propertyValue, includedValues);
+    }
+
+    return expandedObject;
+  }
+
+  return value;
+}
+
+function parsePlaceholderId(value: unknown): string | undefined {
+  if (!isPlainObject(value) || Object.keys(value).length !== 1) {
+    return undefined;
   }
 
   const placeholderId = value[INCLUDE_PLACEHOLDER_KEY];
-  if (Object.keys(value).length === 1 && isString(placeholderId)) {
-    return [placeholderId];
-  }
-
-  return Object.values(value).flatMap(findJsonIncludes);
+  return isString(placeholderId) ? placeholderId : undefined;
 }

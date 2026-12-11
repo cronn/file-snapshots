@@ -25,6 +25,29 @@
 
 ```
 
+# expanded actual
+```
+[
+  {
+    "banner": "Header"
+  },
+  "main"
+]
+
+```
+
+# expanded expected
+```
+===== missing file =====
+[
+  {
+    "banner": "Header"
+  },
+  "main"
+]
+
+```
+
 # output file
 [TMP_DIR]/output/src/tests/feature/test.json
 ```

@@ -26,6 +26,16 @@ export interface SnapshotSerializer<TValue> {
   applyIncludes?(value: string, includes: Array<SnapshotInclude>): string;
 
   /**
+   * Replaces placeholders of included snapshots in a serialized value with the values of the included snapshots.
+   * Placeholders of other snapshots and values which cannot be parsed are returned unchanged.
+   *
+   * @param value The serialized value with placeholders
+   * @param includes The included snapshots
+   * @return {string} The serialized value without placeholders of the included snapshots
+   */
+  expandIncludes?(value: string, includes: Array<SnapshotInclude>): string;
+
+  /**
    * Finds the file names of included snapshots in placeholders of a serialized value
    *
    * @param value The serialized value
