@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const PNPM_VERSION = "12.27.0";
-const NODE_VERSION = "26.13.1";
+const NODE_VERSION = "26.14.0";
 
 const tsSourceDirs: Array<string> = ["src/", "tests/"];
 
