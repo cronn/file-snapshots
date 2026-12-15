@@ -1,0 +1,12 @@
+[
+  {
+    "role": "dialog",
+    "attributes": {},
+    "children": [
+      {
+        "role": "text",
+        "name": "Non-Modal Dialog"
+      }
+    ]
+  }
+]
