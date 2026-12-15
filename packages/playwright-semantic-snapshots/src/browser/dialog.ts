@@ -21,7 +21,9 @@ function snapshotDialog(
     name: resolveAccessibleName(element),
     attributes: {
       ...discribableAttributes(element),
-      modal: booleanAttribute(element.ariaModal),
+      modal:
+        booleanAttribute(element.matches(":modal")) ??
+        booleanAttribute(element.ariaModal),
     },
     children: snapshotChildren(element),
   };

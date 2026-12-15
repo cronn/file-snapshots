@@ -26,6 +26,7 @@ const ELEMENT_ROLES: Partial<Record<ElementTagName, ElementRoleResolver>> = {
   dd: "definition",
   del: "deletion",
   details: "group",
+  dialog: "dialog",
   dl: "descriptionlist",
   dt: "term",
   em: "emphasis",
