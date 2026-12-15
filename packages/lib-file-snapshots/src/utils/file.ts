@@ -39,6 +39,21 @@ export function addTrailingNewLine(data: string): string {
   return `${data}${NEW_LINE_SEPARATOR}`;
 }
 
+const MISSING_FILE_MARKER = `===== missing file =====${NEW_LINE_SEPARATOR}`;
+
 export function addMissingFileMarker(data: string): string {
-  return `===== missing file =====${NEW_LINE_SEPARATOR}${data}`;
+  return `${MISSING_FILE_MARKER}${data}`;
+}
+
+export function removeMissingFileMarker(data: string): string {
+  return data.startsWith(MISSING_FILE_MARKER)
+    ? data.slice(MISSING_FILE_MARKER.length)
+    : data;
+}
+
+/**
+ * Converts a file path into a platform-independent snapshot ID
+ */
+export function toSnapshotId(filePath: string): string {
+  return path.normalize(filePath).split(path.sep).join(path.posix.sep);
 }

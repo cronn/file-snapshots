@@ -10,6 +10,7 @@ export type {
   PlaywrightValidationFileMatcherConfig,
   PlaywrightValidationFileMatchers,
 } from "./matchers/types";
+export { snapshotId } from "./references/snapshot-id";
 export { defineConfig } from "./utils/config";
 
 export {
@@ -27,5 +28,8 @@ export type {
   JsonNormalizerContext,
   Normalizer,
   NormalizerWithContext,
+  SnapshotId,
+  SnapshotIdOptions,
+  SnapshotReference,
   TextNormalizer,
 } from "@cronn/lib-file-snapshots";

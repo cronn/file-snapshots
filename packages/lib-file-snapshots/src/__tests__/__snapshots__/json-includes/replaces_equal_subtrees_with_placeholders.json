@@ -1,0 +1,13 @@
+[
+  {
+    "$include": "header"
+  },
+  {
+    "main": {
+      "heading": "Products"
+    }
+  },
+  {
+    "$include": "footer"
+  }
+]
