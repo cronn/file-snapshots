@@ -1,0 +1,102 @@
+[
+  {
+    "role": "button",
+    "name": "True",
+    "attributes": {
+      "hasPopup": true
+    },
+    "children": [
+      {
+        "role": "text",
+        "name": "True"
+      }
+    ]
+  },
+  {
+    "role": "button",
+    "name": "Menu",
+    "attributes": {
+      "hasPopup": "menu"
+    },
+    "children": [
+      {
+        "role": "text",
+        "name": "Menu"
+      }
+    ]
+  },
+  {
+    "role": "button",
+    "name": "Listbox",
+    "attributes": {
+      "hasPopup": "listbox"
+    },
+    "children": [
+      {
+        "role": "text",
+        "name": "Listbox"
+      }
+    ]
+  },
+  {
+    "role": "button",
+    "name": "Tree",
+    "attributes": {
+      "hasPopup": "tree"
+    },
+    "children": [
+      {
+        "role": "text",
+        "name": "Tree"
+      }
+    ]
+  },
+  {
+    "role": "button",
+    "name": "Grid",
+    "attributes": {
+      "hasPopup": "grid"
+    },
+    "children": [
+      {
+        "role": "text",
+        "name": "Grid"
+      }
+    ]
+  },
+  {
+    "role": "button",
+    "name": "Dialog",
+    "attributes": {
+      "hasPopup": "dialog"
+    },
+    "children": [
+      {
+        "role": "text",
+        "name": "Dialog"
+      }
+    ]
+  },
+  {
+    "role": "button",
+    "name": "False",
+    "attributes": {},
+    "children": [
+      {
+        "role": "text",
+        "name": "False"
+      }
+    ]
+  },
+  {
+    "role": "button",
+    "name": "Invalid",
+    "attributes": {},
+    "children": [
+      {
+        "role": "text",
+        "name": "Invalid"
+      }
+    ]
+  }
+]
