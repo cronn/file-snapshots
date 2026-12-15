@@ -1,5 +1,11 @@
 # @cronn/aria-snapshot
 
+## 2.1.3
+
+### Patch Changes
+
+- @cronn/playwright-file-snapshots@2.4.3
+
 ## 2.1.2
 
 ### Patch Changes

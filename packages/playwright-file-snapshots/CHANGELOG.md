@@ -1,5 +1,12 @@
 # @cronn/playwright-file-snapshots
 
+## 2.4.3
+
+### Patch Changes
+
+- Updated dependencies [36ecc6c]
+  - @cronn/lib-file-snapshots@1.3.3
+
 ## 2.4.2
 
 ### Patch Changes
