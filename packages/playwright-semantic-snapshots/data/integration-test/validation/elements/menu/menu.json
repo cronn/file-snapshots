@@ -3,7 +3,8 @@
     "role": "button",
     "name": "Menu",
     "attributes": {
-      "expanded": true
+      "expanded": true,
+      "hasPopup": true
     },
     "children": [
       {

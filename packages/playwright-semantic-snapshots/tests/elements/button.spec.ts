@@ -53,3 +53,19 @@ test("expand collapse button", async ({ page }) => {
     `,
   );
 });
+
+test("popup button", async ({ page }) => {
+  await matchRawElementSnapshot(
+    page,
+    html`
+      <button aria-haspopup="true">True</button>
+      <button aria-haspopup="menu">Menu</button>
+      <button aria-haspopup="listbox">Listbox</button>
+      <button aria-haspopup="tree">Tree</button>
+      <button aria-haspopup="grid">Grid</button>
+      <button aria-haspopup="dialog">Dialog</button>
+      <button aria-haspopup="false">False</button>
+      <button aria-haspopup="invalid">Invalid</button>
+    `,
+  );
+});
