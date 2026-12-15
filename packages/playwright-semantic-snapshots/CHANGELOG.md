@@ -1,5 +1,18 @@
 # @cronn/playwright-semantic-snapshots
 
+## 1.1.0
+
+### Minor Changes
+
+- b6210fe: Support `aria-haspopup` on buttons as `hasPopup` attribute
+- 20c165e: Support HTML `<dialog>` elements, marking dialogs opened via `showModal()` as `modal`
+
+### Patch Changes
+
+- Updated dependencies [36ecc6c]
+  - @cronn/lib-file-snapshots@1.3.3
+  - @cronn/playwright-file-snapshots@2.4.3
+
 ## 1.0.0
 
 ### Major Changes

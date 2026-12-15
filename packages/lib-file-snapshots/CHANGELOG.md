@@ -1,5 +1,11 @@
 # @cronn/lib-file-snapshots
 
+## 1.3.3
+
+### Patch Changes
+
+- 36ecc6c: Preserve object and `Map` keys named `__proto__` in JSON snapshots instead of silently dropping them
+
 ## 1.3.2
 
 ### Patch Changes
