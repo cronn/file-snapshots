@@ -1,0 +1,9 @@
+{
+  "combobox": "Country",
+  "value": "France",
+  "expanded": true,
+  "children": {
+    "option": "France",
+    "selected": true
+  }
+}

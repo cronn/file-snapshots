@@ -286,8 +286,54 @@ const removeEmptyParagraphs: SnapshotReducer = (snapshots) =>
   );
 ```
 
+### Compact Reducers
+
+The following reducers remove details which are not visible to a user. Each reduction is based on the structure, roles or state in the snapshot, so that potential errors in the markup remain visible:
+
+| Reducer                      | Reduction                                                                                                                 | Kept when                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `removeEmptySeparators`      | Separators are removed.                                                                                                   | The separator is named or has content.                         |
+| `removeEmptyStatusRegions`   | Status regions (e.g. `<div role="status">` or `<output>`) are removed.                                                    | The status region is named or has content.                     |
+| `unwrapRowgroups`            | Rowgroups (`<thead>`, `<tbody>`, `<tfoot>`) are replaced by their rows.                                                   | The rowgroup is named.                                         |
+| `removeCollapsedOptions`     | The options of a collapsed combobox (e.g. a `<select>`) are removed, its `value` is kept.                                 | The combobox is expanded or has no value.                      |
+| `unwrapTextParagraphs`       | A paragraph containing only text is replaced by its text.                                                                 | The paragraph is named or contains elements.                   |
+| `mergeInlineFormatting`      | Inline formatting (`strong`, `emphasis`, `code`, `mark`, `subscript`, `superscript`) is merged into the surrounding text. | The element is named, e.g. by `aria-label`, or has attributes. |
+| `omitAttributes(kinds)`      | Attributes of the specified kinds are removed, e.g. `omitAttributes(["extended"])`.                                       | –                                                              |
+| `removeObsoletePlaceholders` | The attribute `placeholder` is removed when the control has a value.                                                      | The control is empty.                                          |
+
+```ts
+import {
+  mergeInlineFormatting,
+  omitAttributes,
+  removeEmptySeparators,
+  unwrapTextParagraphs,
+} from "@cronn/playwright-semantic-snapshots";
+
+await expect(page.getByRole("main")).toMatchSemanticSnapshotFile({
+  reducers: [
+    omitAttributes(["extended"]),
+    removeEmptySeparators,
+    mergeInlineFormatting,
+    unwrapTextParagraphs,
+  ],
+});
+```
+
+`mergeInlineFormatting` must be applied before `unwrapTextParagraphs`, so that the text of separate paragraphs is never merged.
+
+`ATTRIBUTE_KINDS` defines the kind of every attribute:
+
+| Kind        | Attributes                                                                                                              |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `state`     | `checked`, `current`, `disabled`, `expanded`, `invalid`, `pressed`, `readonly`, `required`, `selected`, `sort`, `value` |
+| `content`   | `description`, `placeholder`                                                                                            |
+| `structure` | `colSpan`, `rowSpan`                                                                                                    |
+| `extended`  | `hasPopup`, `level`, `modal`, `multiselectable`, `url`                                                                  |
+
+Attributes of kind `extended` describe semantics which are not directly perceived by a user, e.g. heading levels or link URLs.
+
 > [!WARNING]
-> Reducers are experimental and may change in minor versions.
+> Reducers and compact reducers are experimental and may change in minor versions.
 
 ## Default Transformer
 
