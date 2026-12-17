@@ -70,6 +70,7 @@ await expect(page.getByRole("main")).toMatchSemanticSnapshotFile({
 | -------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `filter`             | `() => true`                  | Include only elements in the snapshot for which the specified filter returns `true`.                                                                                                                                          |
 | `recurseFilter`      | `false`                       | Recursively apply specified filter to children of filtered elements. By default, recursion ends when the filter returns `true` for an element. Should be `true` for filters intended to remove specific elements recursively. |
+| `reducers`           | `[]`                          | Reduce snapshots before they are transformed, e.g. to remove or unwrap elements. See [Reducers](#reducers).                                                                                                                   |
 | `transformers`       | see below                     | Replace the default transformation for specific roles. See [Role-based Transformers](#role-based-transformers).                                                                                                               |
 | `defaultTransformer` | `semanticSnapshotTransformer` | Replace the default transformation for all roles. See [Default Transformer](#default-transformer).                                                                                                                            |
 
@@ -247,6 +248,46 @@ Whenever the structure is irregular, the element falls back to the explicit seri
 
 > [!WARNING]
 > The compact transformers are experimental and may change in minor versions.
+
+## Reducers
+
+Reducers remove, replace, unwrap or merge elements before they are transformed. A reducer receives the children of an element, or the top-level snapshots, and returns the reduced children:
+
+```ts
+import {
+  includeRole,
+  removeNodes,
+  unwrapNodes,
+} from "@cronn/playwright-semantic-snapshots";
+
+await expect(page.getByRole("main")).toMatchSemanticSnapshotFile({
+  reducers: [
+    removeNodes(includeRole("navigation")),
+    unwrapNodes(includeRole("group")),
+  ],
+});
+```
+
+Reducers are applied bottom-up, so the children passed to a reducer have already been reduced. Multiple reducers are applied in the specified order. They are applied after the `filter`, but before `transformers` and the `defaultTransformer`, so transformers receive the reduced snapshots.
+
+| Factory                  | Description                                                                            |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `removeNodes(predicate)` | Removes elements matching a [filter predicate](#snapshot-options), with their content. |
+| `unwrapNodes(predicate)` | Replaces elements matching a filter predicate by their children.                       |
+
+A custom reducer is a function receiving the snapshots and their parent element, which is `undefined` for the top-level snapshots:
+
+```ts
+import type { SnapshotReducer } from "@cronn/playwright-semantic-snapshots";
+
+const removeEmptyParagraphs: SnapshotReducer = (snapshots) =>
+  snapshots.filter(
+    (snapshot) => snapshot.role !== "paragraph" || snapshot.children.length > 0,
+  );
+```
+
+> [!WARNING]
+> Reducers are experimental and may change in minor versions.
 
 ## Default Transformer
 

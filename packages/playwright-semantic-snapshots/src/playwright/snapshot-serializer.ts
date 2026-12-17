@@ -1,5 +1,6 @@
 import { semanticSnapshotTransformer } from "../transformers/semantic-snapshot-transformer";
-import type { NodeSnapshot } from "../types/snapshot";
+import type { SnapshotReducer } from "../types/reducer";
+import type { GenericElementSnapshot, NodeSnapshot } from "../types/snapshot";
 import type {
   DefaultSnapshotTransformer,
   RoleBasedSnapshotTransformer,
@@ -13,6 +14,7 @@ import { isTextSnapshot } from "../utils/guards";
 interface SnapshotSerializerOptions {
   filter?: FilterPredicate;
   recurseFilter?: boolean;
+  reducers?: Array<SnapshotReducer>;
   transformers?: RoleBasedSnapshotTransformers;
   defaultTransformer?: DefaultSnapshotTransformer;
 }
@@ -20,12 +22,14 @@ interface SnapshotSerializerOptions {
 export class SnapshotSerializer {
   private readonly filter?: FilterPredicate;
   private readonly recurseFilter: boolean;
+  private readonly reducers: Array<SnapshotReducer>;
   private readonly transformers: RoleBasedSnapshotTransformers;
   private readonly defaultTransformer: DefaultSnapshotTransformer;
 
   public constructor(options: SnapshotSerializerOptions = {}) {
     this.filter = options.filter;
     this.recurseFilter = options.recurseFilter ?? false;
+    this.reducers = options.reducers ?? [];
     this.transformers = { ...options.transformers };
     this.defaultTransformer =
       options.defaultTransformer ?? semanticSnapshotTransformer;
@@ -33,7 +37,8 @@ export class SnapshotSerializer {
 
   public transform(snapshots: Array<NodeSnapshot>): unknown {
     const filteredSnapshots = this.filterSnapshots(snapshots);
-    const transformedSnapshots = filteredSnapshots.map(
+    const reducedSnapshots = this.reduceSnapshots(filteredSnapshots, undefined);
+    const transformedSnapshots = reducedSnapshots.map(
       this.transformSnapshotRecursive,
     );
 
@@ -50,6 +55,31 @@ export class SnapshotSerializer {
       snapshots,
       recurse: this.recurseFilter,
     });
+  }
+
+  private reduceSnapshots(
+    snapshots: Array<NodeSnapshot>,
+    parent: GenericElementSnapshot | undefined,
+  ): Array<NodeSnapshot> {
+    if (this.reducers.length === 0) {
+      return snapshots;
+    }
+
+    const snapshotsWithReducedChildren = snapshots.map((snapshot) => {
+      if (isTextSnapshot(snapshot)) {
+        return snapshot;
+      }
+
+      return {
+        ...snapshot,
+        children: this.reduceSnapshots(snapshot.children, snapshot),
+      };
+    });
+
+    return this.reducers.reduce(
+      (reducedSnapshots, reducer) => reducer(reducedSnapshots, parent),
+      snapshotsWithReducedChildren,
+    );
   }
 
   private readonly transformSnapshotRecursive = (

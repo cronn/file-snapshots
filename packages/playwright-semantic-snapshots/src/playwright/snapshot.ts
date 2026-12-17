@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 
+import type { SnapshotReducer } from "../types/reducer";
 import type { NodeSnapshot } from "../types/snapshot";
 import type {
   DefaultSnapshotTransformer,
@@ -28,6 +29,23 @@ export interface SemanticSnapshotOptions {
    * @default false
    */
   recurseFilter?: boolean;
+
+  /**
+   * Reduce snapshots before they are transformed, e.g. to remove or unwrap
+   * elements
+   *
+   * Reducers are applied bottom-up to the children of every element and to
+   * the top-level snapshots, in the specified order. They are applied after
+   * the `filter`, but before `transformers` and the `defaultTransformer`.
+   *
+   * @experimental
+   *
+   * @example
+   * await expect(page.getByRole("main")).toMatchSemanticSnapshotFile({
+   *   reducers: [unwrapNodes(includeRole("group"))],
+   * });
+   */
+  reducers?: Array<SnapshotReducer>;
 
   /**
    * Replace the default transformation for specific roles

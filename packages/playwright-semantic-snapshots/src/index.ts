@@ -54,6 +54,9 @@ export type {
   SnapshotTransformerContext,
 } from "./types/transformer";
 
+export type { SnapshotReducer } from "./types/reducer";
+export { removeNodes, unwrapNodes } from "./reducers/factories";
+
 export { compactDescriptionList } from "./transformers/compact-description-list";
 export { compactList } from "./transformers/compact-list";
 export { compactTable } from "./transformers/compact-table";
