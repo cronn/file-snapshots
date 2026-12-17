@@ -54,6 +54,8 @@ export type {
   SnapshotTransformerContext,
 } from "./types/transformer";
 
+export { compactMode } from "./playwright/compact-mode";
+
 export type { SnapshotReducer } from "./types/reducer";
 export { removeNodes, unwrapNodes } from "./reducers/factories";
 

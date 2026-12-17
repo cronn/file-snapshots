@@ -74,6 +74,212 @@ await expect(page.getByRole("main")).toMatchSemanticSnapshotFile({
 | `transformers`       | see below                     | Replace the default transformation for specific roles. See [Role-based Transformers](#role-based-transformers).                                                                                                               |
 | `defaultTransformer` | `semanticSnapshotTransformer` | Replace the default transformation for all roles. See [Default Transformer](#default-transformer).                                                                                                                            |
 
+To create a compact snapshot focusing on the content visible to a user, create the options with [`compactMode`](#compact-mode).
+
+## Compact Mode
+
+By default, a semantic snapshot covers all supported roles and attributes. This is ideal for smoke tests, but recurring snapshots in a test sequence (e.g. after each step of filling a form) become long and repeat details which are not relevant for the purpose of the test. The compact mode focuses on the content and state visible to a user:
+
+```ts
+import { compactMode } from "@cronn/playwright-semantic-snapshots";
+
+await expect(page.getByRole("form")).toMatchSemanticSnapshotFile(compactMode());
+```
+
+Implementation details like heading levels or link URLs stay covered by full snapshots, e.g. in a separate smoke test.
+
+**Example:**
+
+```html
+<form aria-label="Shipping address">
+  <label for="email">Email</label>
+  <input
+    id="email"
+    type="email"
+    value="jane@example"
+    required
+    aria-invalid="true"
+    aria-describedby="email-error"
+  />
+  <p id="email-error">Enter a valid email address</p>
+  <label>
+    Country
+    <select>
+      <option>Germany</option>
+      <option selected>France</option>
+    </select>
+  </label>
+  <fieldset>
+    <legend>Delivery</legend>
+    <label><input type="radio" name="delivery" checked /> Standard</label>
+    <label><input type="radio" name="delivery" /> Express</label>
+  </fieldset>
+  <hr />
+  <button type="submit" disabled>Save address</button>
+</form>
+```
+
+::: code-group
+
+```json [Compact snapshot]
+{
+  "form": "Shipping address",
+  "children": [
+    {
+      "label": "Email"
+    },
+    {
+      "textbox": "Email",
+      "value": "jane@example",
+      "description": "Enter a valid email address",
+      "required": true,
+      "invalid": true
+    },
+    "Enter a valid email address",
+    {
+      "label": [
+        "Country",
+        {
+          "combobox": "Country",
+          "value": "France"
+        }
+      ]
+    },
+    {
+      "group": "Delivery",
+      "children": [
+        {
+          "label": "Delivery"
+        },
+        {
+          "label": [
+            {
+              "radio": "Standard",
+              "checked": true
+            },
+            "Standard"
+          ]
+        },
+        {
+          "label": [
+            {
+              "radio": "Express"
+            },
+            "Express"
+          ]
+        }
+      ]
+    },
+    {
+      "button": "Save address",
+      "disabled": true
+    }
+  ]
+}
+```
+
+```json [Full snapshot]
+{
+  "form": "Shipping address",
+  "children": [
+    {
+      "label": "Email"
+    },
+    {
+      "textbox": "Email",
+      "value": "jane@example",
+      "description": "Enter a valid email address",
+      "required": true,
+      "invalid": true
+    },
+    {
+      "paragraph": "Enter a valid email address"
+    },
+    {
+      "label": [
+        "Country",
+        {
+          "combobox": "Country",
+          "value": "France",
+          "children": [
+            {
+              "option": "Germany"
+            },
+            {
+              "option": "France",
+              "selected": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Delivery",
+      "children": [
+        {
+          "label": "Delivery"
+        },
+        {
+          "label": [
+            {
+              "radio": "Standard",
+              "checked": true
+            },
+            "Standard"
+          ]
+        },
+        {
+          "label": [
+            {
+              "radio": "Express"
+            },
+            "Express"
+          ]
+        }
+      ]
+    },
+    {
+      "separator": ""
+    },
+    {
+      "button": "Save address",
+      "disabled": true
+    }
+  ]
+}
+```
+
+:::
+
+### Composition
+
+`compactMode()` creates [snapshot options](#snapshot-options) which combine the [compact reducers](#compact-reducers) with the [compact transformers](#compact-transformers):
+
+- **Reducers:** `omitAttributes(["extended"])`, `removeObsoletePlaceholders`, `removeCollapsedOptions`, `removeEmptySeparators`, `removeEmptyStatusRegions`, `unwrapRowgroups`, `mergeInlineFormatting` and `unwrapTextParagraphs`
+- **Transformers:** `compactList` for `list`, `compactTable` for `table` and `grid`, and `compactDescriptionList` for `descriptionlist`
+
+Labels, legends, headings and descriptions are kept, even when their text equals the name of another element. Text alone does not prove that an element names or describes another element, e.g. a label may reference a different control. They may be reduced in a future version, once snapshots record which elements name or describe an element.
+
+### Combining with Other Options
+
+Further options are passed to `compactMode`. The specified `reducers` are applied after the compact reducers, and the specified `transformers` take precedence over the compact transformers for the same roles. All other options are passed through:
+
+```ts
+await expect(page.getByRole("main")).toMatchSemanticSnapshotFile(
+  compactMode({
+    name: "order",
+    filter: excludeRole("navigation"),
+    reducers: [unwrapNodes(includeRole("group"))],
+    transformers: { list: (snapshot) => getTextContent(snapshot.children) },
+  }),
+);
+```
+
+> [!NOTE]
+> Spreading the result (`{ ...compactMode(), reducers }`) replaces the compact reducers instead of extending them. Pass the options to `compactMode` instead.
+
+To compose a different set of reducers and transformers, use the building blocks individually.
+
 ## Role-based Transformers
 
 The default transformation can be replaced per role with `transformers`. A transformer is applied **after** the `filter`, but **before** the default serialization, so it always receives the children that survived the filter. It may return any JSON-serializable value, which is written to the snapshot verbatim. To replace the transformation of all roles at once, use [`defaultTransformer`](#default-transformer) instead.
