@@ -109,7 +109,7 @@ test("transforms list items", async ({ page }) => {
 
 ### Transforming children
 
-The `transform` function of the context parameter applies the default transformation to snapshots the transformer does not handle itself. Transformers registered for descendant roles are still applied, while the transformer of the passed snapshot is skipped, so this can never recurse infinitely.
+The `transform` function of the context parameter transforms descendants of the passed snapshot, applying the transformers registered for their roles. Any other snapshot, e.g. the passed snapshot itself or a modified copy of it, receives the default transformation, so this can never recurse infinitely.
 
 ```ts
 await expect(page.getByRole("list")).toMatchSemanticSnapshotFile({
@@ -120,6 +120,133 @@ await expect(page.getByRole("list")).toMatchSemanticSnapshotFile({
   },
 });
 ```
+
+### Compact Transformers
+
+The transformers `compactList`, `compactTable` and `compactDescriptionList` serialize lists, tables and description lists of regular structure as arrays and objects:
+
+```ts
+import {
+  compactDescriptionList,
+  compactList,
+  compactTable,
+} from "@cronn/playwright-semantic-snapshots";
+
+await expect(page.getByRole("main")).toMatchSemanticSnapshotFile({
+  transformers: {
+    list: compactList,
+    table: compactTable,
+    grid: compactTable,
+    descriptionlist: compactDescriptionList,
+  },
+});
+```
+
+::: code-group
+
+```html [List]
+<ul>
+  <li>Order placed</li>
+  <li>Payment confirmed</li>
+</ul>
+```
+
+```html [Table]
+<table>
+  <thead>
+    <tr>
+      <th aria-sort="ascending">Product</th>
+      <th>Qty</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Laptop</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>Mouse</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table>
+```
+
+```html [Description List]
+<dl>
+  <dt>Status</dt>
+  <dd>Processing</dd>
+  <dt>Color</dt>
+  <dd>Red</dd>
+  <dd>Blue</dd>
+</dl>
+```
+
+:::
+
+::: code-group
+
+```json [List]
+{
+  "list": ["Order placed", "Payment confirmed"]
+}
+```
+
+```json [Table]
+{
+  "table": [
+    {
+      "Product": "Laptop",
+      "Qty": "1"
+    },
+    {
+      "Product": "Mouse",
+      "Qty": "2"
+    }
+  ],
+  "sort": {
+    "Product": "ascending"
+  }
+}
+```
+
+```json [Description List]
+{
+  "descriptionlist": {
+    "Status": "Processing",
+    "Color": ["Red", "Blue"]
+  }
+}
+```
+
+:::
+
+A list is always serialized as an array, even when it contains a single item. List items, cells and definitions containing elements keep these elements, e.g. `{ "link": "Home" }`. List items and definitions with multiple children keep their role (e.g. `{ "listitem": ["Fruits", { "list": ["Apple", "Pear"] }] }`), so that arrays are never nested. Rows of unnamed rowgroups (`<thead>`, `<tbody>`, `<tfoot>`) are treated like rows of the table. A named table keeps its name, and its rows become its `children`. Repeated column headers and terms are suffixed with their occurrence, e.g. `"Price"`, `"Price #2"`, `"Price #3"`, so that values never override each other.
+
+Whenever the structure is irregular, the element falls back to the explicit serialization of each element, so that the deviation remains visible:
+
+| Shape            | Falls back when                                                                                                                                                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List             | The list is empty or named, or contains other children than list items.                                                                                                                                                                                                               |
+| Table            | The first row does not consist of text-only column headers, column headers are empty or end with a suffix like ` #2`, a row has a different number of cells, cells span multiple columns or rows, a body row contains column headers, a rowgroup is named, or there are no body rows. |
+| Description list | The list is empty or named, a definition precedes the first term, a term contains elements, is empty or ends with a suffix like ` #2`, a term has no definition, or the list contains other children.                                                                                 |
+
+```json [List with an element which is not a list item]
+{
+  "list": [
+    {
+      "listitem": "Apple"
+    },
+    "Peach",
+    {
+      "listitem": "Pear"
+    }
+  ]
+}
+```
+
+> [!WARNING]
+> The compact transformers are experimental and may change in minor versions.
 
 ## Default Transformer
 

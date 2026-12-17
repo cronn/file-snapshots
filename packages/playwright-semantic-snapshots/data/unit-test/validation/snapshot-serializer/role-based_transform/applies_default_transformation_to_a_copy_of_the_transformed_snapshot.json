@@ -1,0 +1,11 @@
+{
+  "list": "Fruits",
+  "children": {
+    "listitem": {
+      "list": "Fruits",
+      "children": {
+        "listitem": "Apple"
+      }
+    }
+  }
+}

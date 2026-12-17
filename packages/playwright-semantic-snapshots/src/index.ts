@@ -54,6 +54,10 @@ export type {
   SnapshotTransformerContext,
 } from "./types/transformer";
 
+export { compactDescriptionList } from "./transformers/compact-description-list";
+export { compactList } from "./transformers/compact-list";
+export { compactTable } from "./transformers/compact-table";
+
 export { filter, filterByRole } from "./utils/filter";
 export { includeRole, excludeRole } from "./utils/predicates";
 export { getTextContent } from "./utils/text";

@@ -35,8 +35,9 @@ export interface SemanticSnapshotOptions {
    * Transformers are keyed by role and applied after the filter, but before
    * the default serialization. A transformer may return any JSON-serializable
    * value, which is written to the snapshot verbatim. The `transform` function
-   * of its context applies the default transformation to untransformed
-   * children.
+   * of its context applies role-based transformers to descendants of the
+   * transformed snapshot, and the default transformation to any other
+   * snapshot, e.g. the transformed snapshot itself.
    */
   transformers?: RoleBasedSnapshotTransformers;
 

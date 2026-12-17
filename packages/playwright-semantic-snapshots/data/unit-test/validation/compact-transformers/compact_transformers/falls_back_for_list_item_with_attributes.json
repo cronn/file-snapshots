@@ -1,0 +1,12 @@
+{
+  "list": [
+    {
+      "listitem": "Apple"
+    },
+    {
+      "listitem": "",
+      "current": true,
+      "children": "Pear"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import type {
 import { unwrapSingleItem } from "../utils/array";
 import type { FilterPredicate } from "../utils/filter";
 import { filter } from "../utils/filter";
+import { isTextSnapshot } from "../utils/guards";
 
 interface SnapshotSerializerOptions {
   filter?: FilterPredicate;
@@ -51,13 +52,6 @@ export class SnapshotSerializer {
     });
   }
 
-  private readonly boundDefaultTransformer = (
-    snapshot: NodeSnapshot,
-  ): unknown =>
-    this.defaultTransformer(snapshot, {
-      transform: this.transformSnapshotRecursive,
-    });
-
   private readonly transformSnapshotRecursive = (
     snapshot: NodeSnapshot,
   ): unknown => {
@@ -66,11 +60,51 @@ export class SnapshotSerializer {
       | undefined;
 
     if (transformer !== undefined) {
-      return transformer(snapshot, { transform: this.boundDefaultTransformer });
+      return transformer(snapshot, {
+        transform: this.createRoleBasedTransform(snapshot),
+      });
     }
 
     return this.defaultTransformer(snapshot, {
       transform: this.transformSnapshotRecursive,
     });
   };
+
+  /**
+   * Applies role-based transformers to descendants of the transformed snapshot,
+   * and the default transformer to any other snapshot, e.g. the transformed
+   * snapshot itself or a modified copy of it, so that it never recurses
+   * infinitely
+   */
+  private createRoleBasedTransform(
+    transformedSnapshot: NodeSnapshot,
+  ): (snapshot: NodeSnapshot) => unknown {
+    let descendants: Set<NodeSnapshot> | undefined;
+
+    return (snapshot) => {
+      descendants ??= collectDescendants(transformedSnapshot);
+
+      if (descendants.has(snapshot)) {
+        return this.transformSnapshotRecursive(snapshot);
+      }
+
+      return this.defaultTransformer(snapshot, {
+        transform: this.transformSnapshotRecursive,
+      });
+    };
+  }
+}
+
+function collectDescendants(snapshot: NodeSnapshot): Set<NodeSnapshot> {
+  const descendants = new Set<NodeSnapshot>();
+  const pending = isTextSnapshot(snapshot) ? [] : [...snapshot.children];
+
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    descendants.add(next);
+    if (!isTextSnapshot(next)) {
+      pending.push(...next.children);
+    }
+  }
+
+  return descendants;
 }

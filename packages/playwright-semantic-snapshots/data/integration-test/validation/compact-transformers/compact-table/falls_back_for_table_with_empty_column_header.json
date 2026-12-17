@@ -1,0 +1,26 @@
+{
+  "table": {
+    "rowgroup": [
+      {
+        "row": [
+          {
+            "columnheader": ""
+          },
+          {
+            "columnheader": "Price"
+          }
+        ]
+      },
+      {
+        "row": [
+          {
+            "rowheader": "Laptop"
+          },
+          {
+            "cell": "$999.00"
+          }
+        ]
+      }
+    ]
+  }
+}
