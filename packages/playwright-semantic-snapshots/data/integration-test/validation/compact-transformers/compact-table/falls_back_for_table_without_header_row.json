@@ -1,0 +1,16 @@
+{
+  "table": {
+    "rowgroup": [
+      {
+        "row": {
+          "cell": "Product"
+        }
+      },
+      {
+        "row": {
+          "cell": "Laptop"
+        }
+      }
+    ]
+  }
+}

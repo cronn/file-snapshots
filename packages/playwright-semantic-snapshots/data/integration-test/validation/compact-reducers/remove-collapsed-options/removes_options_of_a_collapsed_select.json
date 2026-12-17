@@ -1,0 +1,9 @@
+{
+  "label": [
+    "Country",
+    {
+      "combobox": "Country",
+      "value": "France"
+    }
+  ]
+}

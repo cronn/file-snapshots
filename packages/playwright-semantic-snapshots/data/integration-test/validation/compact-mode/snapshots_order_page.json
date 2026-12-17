@@ -1,0 +1,149 @@
+[
+  {
+    "banner": {
+      "navigation": "Main",
+      "children": {
+        "list": [
+          {
+            "link": "Home"
+          },
+          {
+            "link": "Orders",
+            "current": "page"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "main": [
+      {
+        "heading": "Order #1042"
+      },
+      {
+        "region": "Items",
+        "children": [
+          {
+            "heading": "Items"
+          },
+          {
+            "table": [
+              {
+                "Product": "Laptop",
+                "Qty": "1",
+                "Price": "$999.00"
+              },
+              {
+                "Product": "Mouse",
+                "Qty": "2",
+                "Price": "$50.00"
+              }
+            ],
+            "sort": {
+              "Product": "ascending"
+            }
+          }
+        ]
+      },
+      {
+        "region": "Summary",
+        "children": [
+          {
+            "heading": "Summary"
+          },
+          {
+            "descriptionlist": {
+              "Status": "Processing",
+              "Payment": "Visa •••• 4242"
+            }
+          }
+        ]
+      },
+      {
+        "region": "Shipping",
+        "children": [
+          {
+            "heading": "Shipping"
+          },
+          {
+            "form": "Shipping address",
+            "children": [
+              {
+                "label": "Full name"
+              },
+              {
+                "textbox": "Full name",
+                "value": "Jane Doe",
+                "required": true
+              },
+              {
+                "label": "Email"
+              },
+              {
+                "textbox": "Email",
+                "value": "jane@example",
+                "description": "Enter a valid email address",
+                "required": true,
+                "invalid": true
+              },
+              "Enter a valid email address",
+              {
+                "label": [
+                  "Country",
+                  {
+                    "combobox": "Country",
+                    "value": "France"
+                  }
+                ]
+              },
+              {
+                "group": "Delivery",
+                "children": [
+                  {
+                    "label": "Delivery"
+                  },
+                  {
+                    "label": [
+                      {
+                        "radio": "Standard",
+                        "checked": true
+                      },
+                      "Standard"
+                    ]
+                  },
+                  {
+                    "label": [
+                      {
+                        "radio": "Express"
+                      },
+                      "Express"
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": [
+                  {
+                    "checkbox": "Gift wrap"
+                  },
+                  "Gift wrap"
+                ]
+              },
+              {
+                "label": "Notes"
+              },
+              {
+                "textbox": "Notes",
+                "placeholder": "Optional"
+              },
+              {
+                "button": "Save address",
+                "disabled": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

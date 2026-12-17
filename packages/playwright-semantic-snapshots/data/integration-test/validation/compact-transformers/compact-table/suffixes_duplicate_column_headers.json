@@ -1,0 +1,12 @@
+{
+  "table": [
+    {
+      "Price": "$1",
+      "Price #2": "$2",
+      "Price #3": "$3"
+    }
+  ],
+  "sort": {
+    "Price #2": "ascending"
+  }
+}
