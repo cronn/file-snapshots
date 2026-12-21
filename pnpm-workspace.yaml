@@ -19,23 +19,23 @@ catalogs:
     "yaml": ^2.9.1
   dev:
     "@arethetypeswrong/core": 0.18.5
-    "@changesets/cli": 3.1.0
+    "@changesets/cli": 3.2.0
     "@npm/types": 2.1.0
-    "@playwright/test": 1.65.2
+    "@playwright/test": 1.66.0
     "@pnpm/meta-updater": 2.0.6
-    "@types/node": 26.6.11
+    "@types/node": 26.6.12
     "@typescript/native": "npm:typescript@^7.0.2"
     "@vitest/coverage-v8": 5.1.2
     "@vitest/expect": 5.1.2
-    "knip": 6.53.0
-    "oxc-minify": 0.161.0
-    "oxfmt": 0.81.0
-    "oxlint": 1.96.0
+    "knip": 6.56.0
+    "oxc-minify": 0.162.0
+    "oxfmt": 0.82.0
+    "oxlint": 1.97.0
     "oxlint-tsgolint": 7.0.2009
     "package-directory": 8.2.0
     "publint": 0.3.25
-    "rimraf": 6.1.4
-    "tsdown": 0.23.8
+    "rimraf": 6.1.5
+    "tsdown": 0.23.10
     "turbo": 2.11.14
     "typescript": "npm:@typescript/typescript6@^6.0.2"
     "vitepress": 2.0.0-alpha.21
