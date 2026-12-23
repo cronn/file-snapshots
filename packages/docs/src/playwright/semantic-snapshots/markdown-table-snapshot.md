@@ -34,8 +34,8 @@ The `markdownTableSnapshot` function accepts an optional second parameter with t
 
 When `showSortIndicator` is enabled, column headers with `aria-sort` attributes will display:
 
-- `⯅` for ascending sort
-- `⯆` for descending sort
+- `▲` for ascending sort
+- `▼` for descending sort
 - `◆` for other sort types
 
 ## Examples
@@ -150,7 +150,7 @@ test("sorted table", async ({ page }) => {
 **Output:**
 
 ```md [sorted_table.md]
-| Name ⯆ | Score |
+| Name ▼ | Score |
 | ------ | ----- |
 | Alice  | 95    |
 | Bob    | 88    |

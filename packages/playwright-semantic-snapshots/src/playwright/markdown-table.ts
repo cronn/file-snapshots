@@ -24,9 +24,9 @@ const tableRoles = ["table", "grid"] satisfies Array<NodeRole>;
 const cellRoles = ["rowheader", "cell", "gridcell"] satisfies Array<NodeRole>;
 
 const sortIndicators: Record<SortType, string> = {
-  ascending: "⯅",
-  descending: "⯆",
-  other: "⯁",
+  ascending: "▲",
+  descending: "▼",
+  other: "◆",
 };
 
 export interface MarkdownTableSnapshotOptions {
