@@ -1,0 +1,5 @@
+[
+  {
+    "$include": "__global__/layout/header.json"
+  }
+]
