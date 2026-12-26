@@ -1,0 +1,19 @@
+{
+  "table": {
+    "rowgroup": [
+      {
+        "row": {
+          "columnheader": "Product",
+          "children": {
+            "button": "Product"
+          }
+        }
+      },
+      {
+        "row": {
+          "cell": "Laptop"
+        }
+      }
+    ]
+  }
+}

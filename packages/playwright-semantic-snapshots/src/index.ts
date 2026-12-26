@@ -54,6 +54,29 @@ export type {
   SnapshotTransformerContext,
 } from "./types/transformer";
 
+export { compactMode } from "./playwright/compact-mode";
+
+export type { SnapshotReducer } from "./types/reducer";
+export { removeNodes, unwrapNodes } from "./reducers/factories";
+
+export {
+  ATTRIBUTE_KINDS,
+  type AttributeKind,
+  type AttributeName,
+} from "./types/attribute-kinds";
+export { mergeInlineFormatting } from "./reducers/merge-inline-formatting";
+export { omitAttributes } from "./reducers/omit-attributes";
+export { removeCollapsedOptions } from "./reducers/remove-collapsed-options";
+export { removeEmptySeparators } from "./reducers/remove-empty-separators";
+export { removeEmptyStatusRegions } from "./reducers/remove-empty-status-regions";
+export { removeObsoletePlaceholders } from "./reducers/remove-obsolete-placeholders";
+export { unwrapRowgroups } from "./reducers/unwrap-rowgroups";
+export { unwrapTextParagraphs } from "./reducers/unwrap-text-paragraphs";
+
+export { compactDescriptionList } from "./transformers/compact-description-list";
+export { compactList } from "./transformers/compact-list";
+export { compactTable } from "./transformers/compact-table";
+
 export { filter, filterByRole } from "./utils/filter";
 export { includeRole, excludeRole } from "./utils/predicates";
 export { getTextContent } from "./utils/text";

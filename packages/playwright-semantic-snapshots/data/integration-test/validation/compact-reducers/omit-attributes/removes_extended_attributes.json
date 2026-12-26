@@ -1,0 +1,22 @@
+[
+  {
+    "heading": "Heading"
+  },
+  {
+    "link": "Orders",
+    "current": "page"
+  },
+  {
+    "button": "Options"
+  },
+  {
+    "listbox": "Fruits",
+    "children": {
+      "option": "Apple"
+    }
+  },
+  {
+    "dialog": "Dialog",
+    "children": "Content"
+  }
+]

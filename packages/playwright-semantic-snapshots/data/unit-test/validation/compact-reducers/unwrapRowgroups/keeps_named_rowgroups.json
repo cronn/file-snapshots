@@ -1,0 +1,10 @@
+{
+  "table": {
+    "rowgroup": "Products",
+    "children": {
+      "row": {
+        "cell": "Laptop"
+      }
+    }
+  }
+}

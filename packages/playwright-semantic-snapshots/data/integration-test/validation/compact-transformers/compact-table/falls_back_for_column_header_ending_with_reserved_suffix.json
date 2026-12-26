@@ -1,0 +1,26 @@
+{
+  "table": {
+    "rowgroup": [
+      {
+        "row": [
+          {
+            "columnheader": "Price"
+          },
+          {
+            "columnheader": "Price #2"
+          }
+        ]
+      },
+      {
+        "row": [
+          {
+            "cell": "$1"
+          },
+          {
+            "cell": "$2"
+          }
+        ]
+      }
+    ]
+  }
+}

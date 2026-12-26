@@ -1,0 +1,12 @@
+{
+  "table": [
+    {
+      "Product": "Laptop",
+      "Details": {
+        "link": "Details",
+        "url": "/laptop"
+      },
+      "Notes": ""
+    }
+  ]
+}

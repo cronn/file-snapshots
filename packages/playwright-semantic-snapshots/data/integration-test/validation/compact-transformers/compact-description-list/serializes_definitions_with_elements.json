@@ -1,0 +1,18 @@
+{
+  "descriptionlist": {
+    "Invoice": {
+      "link": "Download",
+      "url": "/invoice"
+    },
+    "Contact": {
+      "definition": [
+        "Jane",
+        {
+          "link": "Mail",
+          "url": "mailto:jane@example.com"
+        }
+      ]
+    },
+    "Notes": ""
+  }
+}
