@@ -34,7 +34,7 @@ jobs:
 
       - name: Select mode
         id: select-mode
-        uses: changesets/action/select-mode@v2.1.2
+        uses: changesets/action/select-mode@v2.2.0
 
   version:
     name: Create release pull request
@@ -56,7 +56,7 @@ jobs:
           cache: false
 
       - name: Create or update release pull request
-        uses: changesets/action/version@v2.1.2
+        uses: changesets/action/version@v2.2.0
         with:
           script: pnpm run version
           commit-message: "chore: Version packages"
@@ -87,7 +87,7 @@ jobs:
 
       - name: Pack packages
         id: pack
-        uses: changesets/action/pack@v2.1.2
+        uses: changesets/action/pack@v2.2.0
         with:
           publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
 
@@ -111,7 +111,7 @@ jobs:
           cache: false
 
       - name: Publish to npm
-        uses: changesets/action/publish@v2.1.2
+        uses: changesets/action/publish@v2.2.0
         with:
           pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
         env:
