@@ -1,0 +1,11 @@
+[
+  {
+    "$include": "__global__/layout/header.json"
+  },
+  {
+    "main": "Products"
+  },
+  {
+    "$include": "__global__/layout/footer.json"
+  }
+]

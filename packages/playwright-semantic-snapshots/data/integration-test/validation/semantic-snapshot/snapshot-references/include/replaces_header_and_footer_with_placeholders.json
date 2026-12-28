@@ -1,0 +1,14 @@
+[
+  {
+    "$include": "__global__/layout/header.json"
+  },
+  {
+    "main": {
+      "heading": "Your cart is empty",
+      "level": 1
+    }
+  },
+  {
+    "$include": "__global__/layout/footer.json"
+  }
+]

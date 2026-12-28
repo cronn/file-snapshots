@@ -3,6 +3,7 @@ import type { MatcherReturnType } from "@playwright/test";
 import type {
   FilePathResolver,
   JsonNormalizer,
+  SnapshotReference,
   TextNormalizer,
 } from "@cronn/lib-file-snapshots";
 
@@ -43,6 +44,18 @@ export interface PlaywrightValidationFileMatcherConfig {
    * @default 250
    */
   updateDelay?: number;
+
+  /**
+   * Snapshots to replace with placeholders wherever they occur, used by default for all matchers
+   *
+   * Only supported by JSON snapshots. Replaced by the `includes` option of matchers.
+   *
+   * @example
+   * const HEADER = snapshotId("layout/header", { global: true });
+   *
+   * defineFileSnapshotMatchers({ includes: [HEADER] });
+   */
+  includes?: Array<SnapshotReference>;
 }
 
 export type SnapshotValue<TValue> =
@@ -94,6 +107,35 @@ export interface PlaywrightMatchValidationFileOptions {
    * @default 250
    */
   updateDelay?: number;
+
+  /**
+   * Snapshots to replace with placeholders wherever they occur
+   *
+   * A part of the snapshot equal to the validation file of an included snapshot is replaced by
+   * `{ "$include": "<file name>" }`. Only supported by JSON snapshots. Strings are resolved like `name`.
+   *
+   * @default the `includes` option of the matcher config
+   *
+   * @example
+   * const HEADER = snapshotId("layout/header", { global: true });
+   *
+   * await expect(snapshot).toMatchJsonFile({ includes: [HEADER] });
+   */
+  includes?: Array<SnapshotReference>;
+
+  /**
+   * Snapshot to store the snapshot as delta of
+   *
+   * The snapshot is stored as unified diff against the validation file of the base snapshot, in a file with
+   * additional extension `.diff`. Strings are resolved like `name`.
+   *
+   * @example
+   * const INITIAL = snapshotId("initial");
+   *
+   * await expect(initialValue).toMatchJsonFile(INITIAL);
+   * await expect(changedValue).toMatchJsonFile({ name: "changed", base: INITIAL });
+   */
+  base?: SnapshotReference;
 }
 
 export interface PlaywrightMatchTextFileOptions extends PlaywrightMatchValidationFileOptions {

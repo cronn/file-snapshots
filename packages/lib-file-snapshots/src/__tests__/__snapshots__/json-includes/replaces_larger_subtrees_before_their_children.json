@@ -1,0 +1,10 @@
+[
+  {
+    "$include": "header"
+  },
+  {
+    "main": {
+      "heading": "Products"
+    }
+  }
+]

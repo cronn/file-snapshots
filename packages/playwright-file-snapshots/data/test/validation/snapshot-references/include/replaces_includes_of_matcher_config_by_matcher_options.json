@@ -1,0 +1,11 @@
+[
+  {
+    "banner": [
+      "Home",
+      "Cart"
+    ]
+  },
+  {
+    "$include": "__global__/layout/footer.json"
+  }
+]

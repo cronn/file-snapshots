@@ -71,7 +71,7 @@ export function matchValidationFile<TValue>(
   return {
     pass: equals(matcherResult.actual, matcherResult.expected, [], true),
     message: matcherResult.message,
-    actual: matcherResult.actual,
-    expected: matcherResult.expected,
+    actual: matcherResult.expanded.actual,
+    expected: matcherResult.expanded.expected,
   };
 }

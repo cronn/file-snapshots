@@ -1,0 +1,12 @@
+{
+  "__proto__": [
+    {
+      "$include": "header"
+    }
+  ],
+  "toString": {
+    "main": {
+      "heading": "Products"
+    }
+  }
+}
